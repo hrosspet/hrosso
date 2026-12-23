@@ -141,7 +141,7 @@
 
   // ---- the people above the ground. Everything here follows from living.js: no town, name or direction is fixed.
   // The wood is a tree of pieces: every piece knows the piece it grows out of, so the way from a child to its parent is a way along the branches.
-  var wood = [], bole1 = 0, seat = [], kidsUp = {}, marks = [], reachR = 95, STEM = [.40, .31, .18], DRY = [.80, .60, .30];
+  var wood = [], bole1 = 0, seat = [], kidsUp = {}, marks = [], reachR = 95, firsts = [], STEM = [.40, .31, .18], DRY = [.80, .60, .30];
   function grow(from) { return wood.push(from) - 1; }
   function wid(n) { return NP + NA + n; }
   function kidsOf(k) { return A.map(function (_, c) { return c; }).filter(function (c) { return A[c].parents.indexOf(k) >= 0; }); }
@@ -156,6 +156,7 @@
     A.forEach(function (p, k) { if (p.dead) return; if (p.partner != null && near2(k, p.partner)) home[k] = Math.min(k, p.partner); else if (kidsOf(k).some(function (c) { return near2(c, k); })) home[k] = k; });
     A.forEach(function (p, k) { if (p.dead) return; if (home[k] == null) { var q = p.parents.filter(function (q) { return near2(q, k); })[0]; home[k] = q == null ? k : home[q]; }
       var h = houses.filter(function (h) { return h.id === home[k]; })[0]; if (!h) houses.push(h = { id: home[k], m: [], mid: [], town: where(k) }); h.m.push(k); });
+    firsts = houses.length ? houses[0].m.slice() : []; // the household at the head of the list: its names may stand further from the pears, and their lines may pass over other pears
     houses.forEach(function (h) {
       h.m.sort(function (a, b) { return A[b].gen - A[a].gen || a - b; }); if (!h.town) { crown.push(h); return; }
       var m = TOWN[h.town], t = towns[h.town] = towns[h.town] || { n: h.town, x: m[0] - AX, z: m[1] - AZ, h: [], mid: [], c: 0 }; t.r = Math.hypot(t.x, t.z); t.a = Math.atan2(t.z, t.x); t.h.push(h); t.c += h.m.length;
@@ -324,7 +325,7 @@
     [1900, 1800, 1700, 1600].forEach(function (c) { var q = proj([Math.cos(cam.yaw) * -cam.dist * .36 + cam.x, Y(c), Math.sin(cam.yaw) * cam.dist * .36 + cam.z]); if (q && front < Y(c) && cam.pitch < .5 && !rows.some(function (r) { return q[0] + 36 > r[0] && Math.max(14, q[0]) < r[2] && q[1] + 8 > r[1] && q[1] - 8 < r[3]; })) { g2.globalAlpha = .6; g2.font = '700 15px "Latin Modern",serif'; g2.fillStyle = "#F6EEDA"; g2.fillText(c, Math.max(14, q[0]), q[1]); g2.globalAlpha = 1; } });
     hud.querySelector("b").textContent = y; hud.querySelector("span").textContent = (n === 1 ? U.hud1 : U.hud.replace("{n}", n)); if (document.activeElement !== slider || !sliding) slider.value = y;
   }
-  // names above the ground: the chosen ones first, then the towns, then near before far. A name that does not fit beside its pear moves a little and gets a line; what does not fit at all is left out
+  // names above the ground: the chosen ones first, then the towns, then the others in the order of living.js. A name that does not fit beside its pear moves a little and gets a line; what does not fit at all is left out
   var tags = [], slot = [], SLOTS = []; [0, 16, 32, 48, 64, 84, 104].forEach(function (v) { [0, 18, 40, 64, 96].forEach(function (h) { [1, -1].forEach(function (d) { [1, -1].forEach(function (e) { if (v || e > 0) SLOTS.push([d, h, v * e, v * 1.3 + h]); }); }); }); }); SLOTS.sort(function (a, b) { return a[3] - b[3]; }); var SLOTD = SLOTS.filter(function (c) { return c[2] && c[3] < 66; }); // a dry leaf sits on a branch: its name goes above or below
   var order2 = [], tryNext = null;
   function scale(w) { return H / 2 / Math.tan(FOV / 2) / w; }
@@ -340,9 +341,9 @@
     function ink(t, x, y, col, al) { if (night) col = { "#14301D": "#F6EEDA", "#6E5A3C": "#D3C19A", "#2E6B2B": "#F0D248" }[col]; g2.globalAlpha = al; g2.strokeStyle = night ? "rgba(24,30,18,.9)" : "rgba(231,241,243,.9)"; g2.lineWidth = 4; g2.strokeText(t, x, y); g2.fillStyle = col; g2.fillText(t, x, y); g2.globalAlpha = 1; }
     function line(o, c, b) { return [o.x + c[0] * o.r * .5, o.y, c[0] > 0 ? b[0] : b[2], o.y + c[2]]; }
     function side(l, x, y) { return (l[2] - l[0]) * (y - l[1]) - (l[3] - l[1]) * (x - l[0]); }
-    function free2(l, k) { // a line between a pear and its name crosses no other line, name or pear
+    function free2(l, k, loose) { // a line between a pear and its name crosses no other line, name or pear
       if (strings.some(function (m) { return side(l, m[0], m[1]) * side(l, m[2], m[3]) < 0 && side(m, l[0], l[1]) * side(m, l[2], l[3]) < 0; })) return false;
-      for (var t = .15; t < 1; t += .14) { var x = l[0] + (l[2] - l[0]) * t, y = l[1] + (l[3] - l[1]) * t; if (used.some(function (u) { return x > u[0] && x < u[2] && y > u[1] && y < u[3]; }) || own.some(function (u) { return u[4] !== k && x > u[0] && x < u[2] && y > u[1] && y < u[3]; })) return false; } return true;
+      for (var t = .15; t < 1; t += .14) { var x = l[0] + (l[2] - l[0]) * t, y = l[1] + (l[3] - l[1]) * t; if (used.some(function (u) { return x > u[0] && x < u[2] && y > u[1] && y < u[3]; }) || !loose && own.some(function (u) { return u[4] !== k && x > u[0] && x < u[2] && y > u[1] && y < u[3]; })) return false; } return true;
     }
     // from above every town gets a list of its people next to the tree, household by household, with one line to their pears
     function lists() {
@@ -378,9 +379,10 @@
       got.l.forEach(function (b) { used.push(b[0]); });
     }
     function name(o) {
-      var p = A[o.k], z = p.dead ? S - 2 : S, w, box, al = o.on || !path ? 1 : .75; g2.font = (o.on === 2 ? "700 " : "400 ") + z + 'px "Clear Sans",sans-serif'; var txt = [p.b || p.d ? p.n + "  " + (p.b || "") + "–" + (p.d || "") : "", p.n].filter(Boolean), say; // the years are the first thing to go when there is no room
-      function fit(c) { var x = c[0] > 0 ? o.x + o.r + 4 + c[1] : o.x - o.r - 4 - c[1] - w, y = o.y + c[2], b = [x - 3, y - z * .6, x + w + 3, y + z * .6]; if (!clear(b, o.k) || c[3] > 12 && !free2(line(o, c, b), o.k)) return false; box = b; slot[o.k] = c; return true; }
-      if (!txt.some(function (x) { say = x; w = g2.measureText(x).width; return slot[o.k] && fit(slot[o.k]) || (p.dead ? SLOTD : SLOTS).some(function (c) { return (o.on || p.dead || c[3] <= far) && fit(c); }); })) { if (o.on < 2) return; slot[o.k] = null; var x0 = Math.max(6, Math.min(W - w - 6, o.x + o.r + 4)); box = [x0 - 3, o.y - z * .6, x0 + w + 3, o.y + z * .6]; }
+      var p = A[o.k], z = p.dead ? S - 2 : S, w, box, al = o.on || !path ? 1 : .75; g2.font = (o.on === 2 ? "700 " : "400 ") + z + 'px "Clear Sans",sans-serif'; var first = !path && firsts.indexOf(o.k) >= 0, loose = false, txt = [p.b || p.d ? p.n + "  " + (p.b || "") + "–" + (p.d || "") : "", p.n].filter(Boolean), say; // the years are the first thing to go when there is no room
+      function fit(c) { var x = c[0] > 0 ? o.x + o.r + 4 + c[1] : o.x - o.r - 4 - c[1] - w, y = o.y + c[2], b = [x - 3, y - z * .6, x + w + 3, y + z * .6]; if (!clear(b, o.k) || c[3] > 12 && !free2(line(o, c, b), o.k, loose)) return false; box = b; slot[o.k] = c; return true; }
+      function fits() { return txt.some(function (x) { say = x; w = g2.measureText(x).width; return slot[o.k] && fit(slot[o.k]) || (p.dead ? SLOTD : SLOTS).some(function (c) { return (o.on || p.dead || c[3] <= far || first) && fit(c); }); }); }
+      if (!fits() && !(first && (loose = true) && fits())) { if (o.on < 2) return; slot[o.k] = null; var x0 = Math.max(6, Math.min(W - w - 6, o.x + o.r + 4)); box = [x0 - 3, o.y - z * .6, x0 + w + 3, o.y + z * .6]; }
       var c = slot[o.k]; used.push(box); tags.push([box, NP + o.k]);
       if (c && c[3] > 12) { var n = line(o, c, box); strings.push(n); g2.globalAlpha = al * .8; g2.lineCap = "round"; (night ? [["rgba(32,25,20,.7)", 4], ["#CFE3B8", 1.2]] : [["rgba(231,241,243,.8)", 3], ["#4C6A50", 1.1]]).forEach(function (l) { g2.strokeStyle = l[0]; g2.lineWidth = l[1]; g2.beginPath(); g2.moveTo(n[0], n[1]); g2.lineTo(n[2], n[3]); g2.stroke(); }); g2.globalAlpha = 1; }
       ink(say, box[0] + 3, o.y + (c ? c[2] : 0), p.dead ? "#6E5A3C" : "#14301D", p.dead ? al * .92 : al);
@@ -394,7 +396,7 @@
         if (Math.abs(c[1]) > 30) { g2.strokeStyle = "#8FBF7A"; g2.lineWidth = 1.4; g2.beginPath(); g2.moveTo(q[0], q[1]); g2.lineTo(Math.max(b[0], Math.min(b[2], q[0])), c[1] > 0 ? b[1] : b[3]); g2.stroke(); }
         used.push(b); ink(m.n, x, y, "#2E6B2B", 1); return true; }); });
     });
-    Q.forEach(function (o) { if (!o.on && !o.said && !o.hid && !(path && o.w > cam.dist)) name(o); });
+    Q.sort(function (a, b) { return a.k - b.k || a.w - b.w; }).forEach(function (o) { if (!o.on && !o.said && !o.hid && !(path && o.w > cam.dist)) name(o); });
   }
   function up(i) { var s = {}, q = [i]; while (q.length) { var a = q.pop(); if (s[a]) continue; s[a] = 1; P[a].c.forEach(function (c) { q.push(c); }); } return s; }
   // what lights up. An ancestor: the way up to the surface. Somebody above the ground: the way along the branches to their parents, grandparents and into the first roots; what lies below those roots stays as it is, everything else goes dark
