@@ -27,7 +27,7 @@
         var y = u * u * u * ya + 3 * u * u * t * (ya + (yb - ya) * .42) + 3 * u * t * t * (yb - (yb - ya) * .4) + t * t * t * yb;
         pts.push([x, y, wa + (wb - wa) * t]);
       }
-      self.links.push({ i: i, c: child, pts: pts, y0: Math.min(ya, yb), y1: Math.max(ya, yb), me: !!p.L, q: !!p.q, u: !!p.u });
+      self.links.push({ i: i, c: child, pts: pts, y0: Math.min(ya, yb), y1: Math.max(ya, yb), me: !!p.L, q: !!p.q || !!(p.qc && p.qc.indexOf(child) >= 0), u: !!p.u });
     }
     tops.forEach(function (i, n) {
       var p = P[i], f = tops.length > 1 ? n / (tops.length - 1) - .5 : 0;
@@ -70,27 +70,31 @@
     var g = this.g, v = view, S = v.scale, self = this, hi = this.hi == null ? null : this.path(this.hi);
     g.setTransform(v.dpr, 0, 0, v.dpr, 0, 0); this.soil(v.w, v.h, v.top, S, v.left); g.lineCap = "round"; g.lineJoin = "round";
     var y0 = v.top - 20 / S, y1 = v.top + v.h / S + 20 / S;
+    var skip = S < .6 ? 2 : 1;      // from far away fewer points are enough
     function stroke(l, on) { // neighbouring pieces with the same colour and nearly the same width go into one line
-      var last = null, open = false;
-      for (var s = 1; s < l.pts.length; s++) {
-        var a = l.pts[s - 1], b = l.pts[s], hi = Math.max(a[1], b[1]), lo = Math.min(a[1], b[1]);
-        if (hi < y0 || lo > y1 || lo > self.front || (l.q && s % 2 && l.pts.length > 7)) { if (open) { g.stroke(); open = false; } last = null; if (lo > self.front) return; continue; }
+      var last = null, open = false, gap = false, end = l.pts.length - 1, hop = end > 12 && !l.q ? skip : 1;
+      for (var n = 1, s0 = 0; s0 < end; n++) {
+        var a = l.pts[s0], b = l.pts[s0 = Math.min(end, s0 + hop)], hi = Math.max(a[1], b[1]), lo = Math.min(a[1], b[1]);
+        if (l.q && n % 2 && end > 6) { gap = true; continue; }
+        if (hi < y0 || lo > y1 || lo > self.front) { if (open) { g.stroke(); open = false; } last = null; if (lo > self.front) return; continue; }
         var grow = Math.min(1, Math.max(0, (self.front - b[1]) / 130)), wd = (a[2] + b[2]) / 2 * (.25 + .75 * grow) * S; if (on) wd += 2.2;
         wd = Math.max(.55, wd); wd = wd < 3 ? Math.round(wd * 3) / 3 : Math.round(wd * 2) / 2;
         var tone = on ? 99 : Math.round(Math.min(1, l.me ? b[1] / 160 + .25 : b[1] / 420) * 24), id = tone + "/" + wd;
         if (id !== last) {
           if (open) g.stroke();
           g.strokeStyle = on ? "#FFFBEA" : mix(BARK, l.me ? PEAR : ROOT, tone / 24); g.lineWidth = wd; g.beginPath(); g.moveTo((a[0] - v.left) * S, (a[1] - v.top) * S); last = id; open = true;
-        }
+        } else if (gap) g.moveTo((a[0] - v.left) * S, (a[1] - v.top) * S);
+        gap = false;
         g.lineTo((b[0] - v.left) * S, (b[1] - v.top) * S);
       }
       if (open) g.stroke();
     }
     this.links.forEach(function (l) {
       if (l.y1 < y0 || l.y0 > y1) return;
+      g.lineCap = hi && !hi[l.i] ? "butt" : "round";      // round ends of see-through pieces would show as beads
       g.globalAlpha = (hi && !hi[l.i] ? .3 : 1) * (l.u && !l.q ? .72 : 1) * (l.i >= 5000 ? .7 : 1); stroke(l, false);
     });
-    g.globalAlpha = 1;
+    g.globalAlpha = 1; g.lineCap = "round";
     if (hi) this.links.forEach(function (l) { if (hi[l.i] && (l.c < 0 || hi[l.c]) && l.i < 5000) stroke(l, true); });
     // a small swelling where each person is
     this.P.forEach(function (p, i) {

@@ -3,7 +3,7 @@
   var D = window.FAM, U = window.UI, P = D.people, cv = document.getElementById("map"), R = new Roots(cv, D), W, H, dpr, S = 1, L = 0, T = 0, sel = null, card = document.getElementById("card"), q = document.getElementById("q"), list = document.getElementById("hits");
   var parents = P.map(function () { return []; }); P.forEach(function (p, i) { p.c.forEach(function (c) { parents[c].push(i); }); });
   var order = P.map(function (p, i) { return i; }).sort(function (a, b) { return (P[b].L ? 1e4 : 0) + P[b].w - (P[a].L ? 1e4 : 0) - P[a].w; });
-  var WX = 3600, KY = 6.2, tales = window.TALES || {};
+  var WX = Math.max(3600, P.length * 5.6), KY = 6.2, tales = window.TALES || {};
   R.layout({ x0: 0, sx: WX, trunk: P.reduce(function (a, p) { return p.L ? p.x : a; }, .4) * WX, k: KY, wide: 1.5 });
   function bounds() { return { l: -90, r: WX + 90, t: -40, b: R.Y(D.first) + 80 }; }
   var tick = false; function ask() { if (!tick) { tick = true; requestAnimationFrame(draw); } }
@@ -15,7 +15,7 @@
     for (var y = 1500; y <= D.ground; y += step) { var yy = (R.Y(y) - T) * S; if (yy < 74 || yy > H - 20) continue; g.fillStyle = "rgba(243,233,210,.62)"; g.fillText(y, 10, yy); g.fillStyle = "rgba(243,233,210,.12)"; g.fillRect(46, yy, W, 1); }
     var l = order.filter(function (i) { return P[i].L || P[i].w > 30 / Math.pow(S, 2.4) - 3; });
     if (R.hi != null) { var hp = R.path(R.hi); l = order.filter(function (i) { return hp[i]; }).concat(S > 1.1 ? l.filter(function (i) { return !hp[i]; }) : []); }
-    R.labels({ w: W, h: H, top: T, left: L, scale: S, blocked: [[0, 0, 44, H], [0, 0, W, 66]] }, l, 14);
+    R.labels({ w: W, h: H, top: T, left: L, scale: S, blocked: [[0, 0, 44, H], [0, 0, W, 66]].concat(card.hidden || W < 861 ? [] : [[W - 376, 0, W, 84 + card.offsetHeight]]) }, l, 14);
   }
   function clamp() { var b = bounds(), vw = W / S, vh = H / S; L = Math.min(b.r - vw * .35, Math.max(b.l - vw * .65, L)); T = Math.min(b.b - vh * .4, Math.max(b.t - vh * .5, T)); }
   function fit() { var b = bounds(); S = Math.max(W < 860 ? H / (b.b - b.t) : 0, Math.min(W / (b.r - b.l), (H - 60) / (b.b - b.t))); L = (b.l + b.r) / 2 - W / S / 2; if (W < 860) L = R.trunk - W / S / 2; T = -60 / S; ask(); }

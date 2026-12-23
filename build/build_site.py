@@ -31,8 +31,11 @@ def project(places):
     f = lambda lo, la: (round((lo - x0) * kx * s, 1), round((y1 - la) * s, 1))
     paths = "".join('<path class="land" d="M' + "L".join("%s %s" % f(*p) for p in q) + 'Z"/>' for r in rr.values() for q in r)
     towns = {"Praha": (50.0875, 14.4213), "Plzeň": (49.7475, 13.3776), "Brno": (49.1951, 16.6068), "Bratislava": (48.1486, 17.1077), "Košice": (48.7164, 21.2611), "České Budějovice": (48.9747, 14.4747), "Žilina": (49.2231, 18.7394)}
-    for t, (la, lo) in towns.items(): x, y = f(lo, la); paths += f'<circle class="town" cx="{x}" cy="{y}" r="2.4"/><text x="{x+6}" y="{y+4.5}">{t}</text>'
-    return paths, {k: f(v["lon"], v["lat"]) for k, v in places.items() if v}, round((y1 - min(lat)) * s)
+    names = ""
+    for t, (la, lo) in towns.items():
+        x, y = f(lo, la); left = t == "Praha"          # the villages by the Elbe are right of Prague
+        names += f'<circle class="town" cx="{x}" cy="{y}" r="2.4"/><text x="{x + (-6 if left else 6):.1f}" y="{y+4.5:.1f}" text-anchor="{"end" if left else "start"}">{t}</text>'
+    return paths, names, {k: f(v["lon"], v["lat"]) for k, v in places.items() if v}, round((y1 - min(lat)) * s)
 
 def shell(t, lang, body, title, desc, path, extra="", cls=""):
     root = "../" * (path.count("/")); alt = path[3:] if path.startswith("cs/") else "cs/" + path; can = lambda p: CFG["url"] + "/" + p.replace("index.html", "")
@@ -53,7 +56,7 @@ def main():
     gen = {}
     def g(i): return gen.setdefault(i, 1 + max((g(c) for c in ppl[i]["c"]), default=3))     # 3 younger generations are above the ground
     gmax = max(g(i) for i in range(len(ppl)))
-    land, xy, mh = project(json.load(open(os.path.join(HERE, "places.json")))); used = {r.get("p") for r in ppl} | {r.get("dp") for r in ppl}; xy = {k: v for k, v in xy.items() if k in used}
+    land, towns, xy, mh = project(json.load(open(os.path.join(HERE, "places.json")))); used = {r.get("p") for r in ppl} | {r.get("dp") for r in ppl}; xy = {k: v for k, v in xy.items() if k in used}
     first = min(r["y"] for r in ppl); data = dict(ground=GROUND, first=first, people=clean, places=xy)
     json_ = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     open(f"{PUB}/assets/family.js", "w").write("window.FAM=" + json_(data) + ";")
@@ -65,7 +68,7 @@ def main():
     if missing: print("STORIES WITHOUT A PERSON (left out):", missing)
     mail = CFG["contact_email"]
     for lang, base in (("en", ""), ("cs", "cs/")):
-        t = C.T[lang]; en = lang == "en"; up = "../" if base else ""; other = ("cs/" if en else "../"); fill = dict(n=n, ground=GROUND, gen=gmax, vill=len({r.get("p") for r in ppl if r.get("p")}), unproven=unp, s=nn, email=mail)
+        t = C.T[lang]; en = lang == "en"; up = "../" if base else ""; other = ("cs/" if en else "../"); fill = dict(n=n, ground=GROUND, gen=gmax, vill=len({r.get("p") for r in ppl if r.get("p")}), unproven=unp, s=nn, email=mail, first=first)
         def f(s, **k):
             for a, b in (fill | k).items(): s = s.replace("{" + a + "}", str(b))
             return s
@@ -79,7 +82,7 @@ def main():
         plates = "".join(f'<article class="story" data-y="{s[1]}" data-i="{key[s[0]]}"><h3>{E(s[2] if en else s[4])}</h3><p>{E(s[3] if en else s[5])}</p></article>' for s in st)
         heads = "".join(f'<li><b>{E(h[0] if en else h[1])}</b><span>{E(h[2] if en else C.HEADS_YEARS_CS.get(h[2], h[2]))}</span><span>{E(h[3] if en else h[4])}</span></li>' for h in C.HEADS)
         nav = "".join(f'<a href="#{i}">{E(x)}</a>' for i, x in t["nav"]); treepage, namespage = "tree.html", "names.html"
-        ui = dict(tree=treepage, hud=t["hud"], hud1=t["hud1"], open=t["open"], realm=t["realm_out"], play=t["realm_play"], pause=t["realm_pause"])
+        ui = dict(tree=treepage, hud=t["hud"], hud1=t["hud1"], open=t["open"], realm=t["realm_out"], play=f(t["realm_play"]), pause=t["realm_pause"])
         contact = f'<a class="btn" href="mailto:{E(mail)}">{E(f(t["contact_btn"]))}</a>' if mail else f'<b data-todo="contact">[{E("contact address: set it in build/config.json")}]</b>'
         body = f'''<a class="skip" href="#house">{E(t["skip"])}</a>
 <header class="sky"><nav class="top" aria-label="{E(t["home"])}">{nav}<a class="push" href="{treepage}">{E(t["nav_tree"])}</a><a href="{namespage}">{E(t["nav_names"])}</a><a href="{other}" lang="{t["other"]}" hreflang="{t["other"]}">{E(t["other_name"])}</a></nav>
@@ -91,8 +94,8 @@ def main():
 <h3 class="heads">{E(t["heads_h"])}</h3><ol class="line"><li class="priv"><span>{E(t["heads_note"])}</span></li>{heads}<li class="pret"><span>{E(t["pretender"])}</span></li></ol></div></section>
 <section class="name" id="name"><h2>{E(t["name_h"])}</h2><div class="cols"><p>{E(t["name_p1"])}</p><p>{E(t["name_p2"])}</p></div><ol class="spell">{"".join(f"<li><small><b>{E(a)}</b>{E(c if en else d)}</small><strong>{E(b)}</strong></li>" for a, b, c, d in C.NAMES)}</ol></section>
 <section class="realm" id="realm"><div class="head"><div><h2>{E(t["realm_h"])}</h2><p style="margin-top:22px">{E(t["realm_p"])}</p></div><output id="realm-out" for="realm-year"></output></div>
-<div class="ctl"><button type="button" id="realm-play">{E(t["realm_play"])}</button><label><span class="sr">{E(t["realm_year"])}</span><input type="range" id="realm-year" min="{first}" max="{GROUND-6}" value="1790"></label></div>
-<svg id="realm-map" viewBox="-6 -6 1012 {mh+12}" role="img" aria-label="{E(t["realm_h"])}">{land}<g class="dots"></g></svg><p class="fine">{E(t["realm_note"])}</p></section>
+<div class="ctl"><button type="button" id="realm-play">{E(f(t["realm_play"]))}</button><label><span class="sr">{E(t["realm_year"])}</span><input type="range" id="realm-year" min="{first}" max="{GROUND-6}" value="1790"></label></div>
+<svg id="realm-map" viewBox="-6 -6 1012 {mh+12}" role="img" aria-label="{E(t["realm_h"])}">{land}<g class="dots"></g><g pointer-events="none">{towns}</g></svg><p class="fine">{E(t["realm_note"])}</p></section>
 <section class="sources" id="sources"><h2>{E(t["src_h"])}</h2><div class="cols">{"".join(f"<p>{E(s)}</p>" for s in t["src"])}</div></section>
 <section class="kin" id="contact"><h2>{E(t["contact_h"])}</h2><p>{E(t["contact_p"])}</p>{contact}<a class="more" href="{namespage}">{E(f(t["contact_names"]))}</a></section></main>
 <footer><p>{E(t["foot"])}</p><p>{E(t["foot_map"])}</p><p>{E(t["foot_fonts"])}</p></footer>

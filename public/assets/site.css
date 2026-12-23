@@ -85,7 +85,7 @@ a:hover{text-decoration-thickness:2px}
 .realm svg{display:block;width:100%;height:auto;max-height:max(420px,calc(100vh - 40px));margin-top:22px}
 .realm .land{fill:var(--air);stroke:#9DB6BE;stroke-width:1.2}
 .realm .dot{fill:var(--leaf);fill-opacity:.62}.realm .dot.me{fill:#C99B12;fill-opacity:.95}
-.realm text{font:400 13px var(--text);fill:#5C747C}.realm .town{fill:#5C747C}
+.realm text{font:400 13px var(--text);fill:#4A636B;paint-order:stroke;stroke:var(--air);stroke-width:.22em;stroke-opacity:.75}.realm .town{fill:#5C747C}
 .ctl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;margin-top:8px}
 .ctl button,.btn{font:700 17px/1.2 var(--text);background:var(--ink);color:var(--air);border:0;border-radius:4px;padding:13px 20px;cursor:pointer;text-decoration:none;display:inline-block}
 .ctl button:hover,.btn:hover{background:var(--leaf)}
