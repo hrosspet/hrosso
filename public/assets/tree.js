@@ -53,6 +53,7 @@
   function wx(i) { return i < N ? R.X(P[i]) : C.wx(i - N); } function wy(i) { return i < N ? R.Y(P[i].y) : C.wy(i - N); }
   var fly; function go(i, z) {
     cancelAnimationFrame(fly); var s0 = S, s1 = Math.max(S, z || (i < N ? 1.5 : C.tall ? 1.15 : .82)), sheet = W < 861, tx = wx(i) - (W / 2 - (sheet ? 0 : 150)) / s1, ty = wy(i) - (sheet ? H * .28 : H * .5) / s1, l0 = L, t0 = T, a = performance.now(), ms = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 650; untouched = false;
+    if (i >= N) { var b = C.box(), m = 20 / s1; tx = Math.max(b.l - m, Math.min(tx, b.r + m - (W - (sheet ? 0 : 386)) / s1)); ty = Math.max(ty, b.t - (top + 8) / s1); }        // no empty sky beside the crown
     (function f(t) { var e = ms ? Math.min(1, (t - a) / ms) : 1; e = e < 0 ? 0 : 1 - Math.pow(1 - e, 3); S = s0 + (s1 - s0) * e; L = l0 + (tx - l0) * e; T = t0 + (ty - t0) * e; if (e < 1) stir = performance.now(); draw(); if (e < 1) fly = requestAnimationFrame(f); })(a);
   }
   function hidden(i) { var x = (wx(i) - L) * S, y = (wy(i) - T) * S; return W < 861 ? y > H - card.offsetHeight - 60 : x > W - 430 && y < 100 + card.offsetHeight; }        // under the card
