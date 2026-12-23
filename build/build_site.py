@@ -125,15 +125,17 @@ def main():
 <script>window.UI={json_(ui2)};window.TALES={json_(tales)}</script><script src="{up}assets/family.js"></script><script src="{up}assets/living.js"></script><script src="{up}assets/roots.js"></script><script src="{up}assets/crown.js"></script><script src="{up}assets/tree.js"></script>'''
         open(f"{PUB}/{base}tree.html", "w").write(shell(t, lang, body, t["tree_title"] + ": Hroššo", f(t["desc"]), base + "tree.html", cls="full"))
         # the same roots in three dimensions
+        def living(x): return re.sub(r"\{(.*?)\}", r'<span class="liv" hidden>\1</span>', E(x))    # {words} for people above the ground; roots3d.js shows them
+        def always(x): return re.sub(r"\{.*?\}", "", x)
         t3 = C.T3[lang]; ui3 = ui2 | dict(hud=t["hud"], hud1=t["hud1"], turn=t3["turn"], stop=t3["stop"])
-        body = f'''<canvas id="gl"></canvas><canvas id="over" tabindex="0" aria-label="{E(t3["help"])}"></canvas><h1 class="sr">{E(t3["title"])}</h1>
-<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><span class="intro3">{E(t3["intro"])}</span><a class="names-l" href="{treepage}">{E(t["flat"])}</a><a href="{"cs/" if en else "../"}roots3d.html" hreflang="{t["other"]}">{E(t["other_name"])}</a></div>
+        body = f'''<canvas id="gl"></canvas><canvas id="over" tabindex="0" aria-label="{E(always(t3["help"]))}"></canvas><h1 class="sr">{E(t3["title"])}</h1>
+<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><span class="intro3">{living(t3["intro"])}</span><a class="names-l" href="{treepage}">{E(t["flat"])}</a><a href="{"cs/" if en else "../"}roots3d.html" hreflang="{t["other"]}">{E(t["other_name"])}</a></div>
 <p id="no3d" class="note3" hidden>{E(t3["no3d"])} <a href="{treepage}">{E(t["nav_tree"])}</a></p>
-<div class="left3"><p class="help3"><span class="m">{E(t3["help"])}</span><span class="t">{E(t3["help_touch"])}</span></p><button type="button" id="prev">{E(t3["prev"])}</button><button type="button" id="next" class="main">{E(t3["next"])}</button></div>
+<div class="left3"><p class="help3"><span class="m">{living(t3["help"])}</span><span class="t">{E(t3["help_touch"])}</span></p><button type="button" id="prev">{E(t3["prev"])}</button><button type="button" id="next" class="main">{E(t3["next"])}</button></div>
 <div class="hud3"><b></b><span></span><label><span class="sr">{E(t3["year"])}</span><input type="range" id="yr" min="{first}" max="{GROUND}" value="{GROUND}"></label></div>
 <div class="zoom z3"><button type="button" id="turn"></button><button type="button" id="side">{E(t3["side"])}</button><button type="button" id="above">{E(t3["above"])}</button><button type="button" id="zout" aria-label="{E(t["zout"])}">−</button><button type="button" id="zin" aria-label="{E(t["zin"])}">+</button></div><aside class="card" id="card" hidden aria-live="polite"></aside>
 <script>window.UI={json_(ui3)};window.TALES={json_(tales)};window.TOUR={json_([key[s[0]] for s in st])}</script><script src="{up}assets/family.js"></script><script src="{up}assets/living.js"></script><script src="{up}assets/map.js"></script><script src="{up}assets/roots3d.js"></script>'''
-        open(f"{PUB}/{base}roots3d.html", "w").write(shell(t, lang, body, t3["title"] + ": Hroššo", t3["intro"], base + "roots3d.html", cls="full"))
+        open(f"{PUB}/{base}roots3d.html", "w").write(shell(t, lang, body, t3["title"] + ": Hroššo", always(t3["intro"]), base + "roots3d.html", cls="full"))
         rows = ""
         for s in sorted(surn, key=lambda s: (not s, C.sortkey(s))):
             rs = surn[s]; ys = sorted(r["y"] for r in rs); vs = collections.Counter(r["p"] for r in rs if r.get("p"))
