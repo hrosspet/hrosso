@@ -9,12 +9,12 @@
 
   function Roots(canvas, data) {
     this.c = canvas; this.g = canvas.getContext("2d"); this.P = data.people; this.ground = data.ground; this.data = data;
-    this.front = 1e9; this.hi = null; this.links = []; this.sx = 1000; this.x0 = 0; this.trunk = 500; this.k = 18; this.wide = 1;
+    this.front = 1e9; this.hi = null; this.lit = null; this.mark = null; this.foot = 88; this.links = []; this.sx = 1000; this.x0 = 0; this.trunk = 500; this.k = 18; this.wide = 1;
   }
   var R = Roots.prototype;
   R.X = function (p) { return this.x0 + p.x * this.sx; };
   R.Y = function (y) { return (this.ground - y) * this.k; };
-  R.layout = function (o) { // o: x0, sx, trunk, k, wide
+  R.layout = function (o) { // o: x0, sx, trunk, k, wide, foot (width of the trunk at the ground)
     for (var n in o) this[n] = o[n];
     var self = this, P = this.P; this.links = [];
     var tops = P.map(function (p, i) { return i; }).filter(function (i) { return !P[i].c.length; }).sort(function (a, b) { return P[a].x - P[b].x; });
@@ -31,7 +31,7 @@
     }
     tops.forEach(function (i, n) {
       var p = P[i], f = tops.length > 1 ? n / (tops.length - 1) - .5 : 0;
-      add(i, self.trunk + f * 88 * Math.min(1, self.wide * 1.1), -4, self.X(p), self.Y(p.y), th(p.w) * (p.L ? 2.1 : 1.25), th(p.w) * (p.L ? 1.9 : 1), p, -1);
+      add(i, self.trunk + f * self.foot * Math.min(1, self.wide * 1.1), -4, self.X(p), self.Y(p.y), th(p.w) * (p.L ? 2.1 : 1.25), th(p.w) * (p.L ? 1.9 : 1), p, -1);
     });
     P.forEach(function (p, i) {
       p.c.forEach(function (c) {
@@ -66,8 +66,8 @@
     });
   };
   R.path = function (i) { var s = {}, q = [i]; while (q.length) { var a = q.pop(); if (s[a]) continue; s[a] = 1; this.P[a].c.forEach(function (c) { q.push(c); }); } return s; };
-  R.draw = function (view) { // view: w, h, top, left, scale, dpr
-    var g = this.g, v = view, S = v.scale, self = this, hi = this.hi == null ? null : this.path(this.hi);
+  R.draw = function (view) { // view: w, h, top, left, scale, dpr. Highlighted: the way up from this.hi, or this.lit (stays bright) and this.mark (drawn white)
+    var g = this.g, v = view, S = v.scale, self = this, hi = this.lit || (this.hi == null ? null : this.path(this.hi)), mark = this.mark || hi;
     g.setTransform(v.dpr, 0, 0, v.dpr, 0, 0); this.soil(v.w, v.h, v.top, S, v.left); g.lineCap = "round"; g.lineJoin = "round";
     var y0 = v.top - 20 / S, y1 = v.top + v.h / S + 20 / S;
     var skip = S < .6 ? 2 : 1;      // from far away fewer points are enough
@@ -95,12 +95,12 @@
       g.globalAlpha = (hi && !hi[l.i] ? .3 : 1) * (l.u && !l.q ? .72 : 1) * (l.i >= 5000 ? .7 : 1); stroke(l, false);
     });
     g.globalAlpha = 1; g.lineCap = "round";
-    if (hi) this.links.forEach(function (l) { if (hi[l.i] && (l.c < 0 || hi[l.c]) && l.i < 5000) stroke(l, true); });
+    if (hi) this.links.forEach(function (l) { if (mark[l.i] && (l.c < 0 || mark[l.c]) && l.i < 5000) stroke(l, true); });
     // a small swelling where each person is
     this.P.forEach(function (p, i) {
       var y = self.Y(p.y); if (y < y0 || y > y1 || y > self.front) return;
-      var r = Math.max(1.3, (p.L ? 5.5 : 1.5 + Math.pow(p.w, .4) * .42) * self.wide * S); if (hi && hi[i]) r += 1.6;
-      g.globalAlpha = hi && !hi[i] ? .35 : 1; g.fillStyle = hi && hi[i] ? "#FFFBEA" : p.L ? mix(PEAR, PEAR, 0) : mix(ROOT, ROOT, 0);
+      var r = Math.max(1.3, (p.L ? 5.5 : 1.5 + Math.pow(p.w, .4) * .42) * self.wide * S); if (hi && mark[i]) r += 1.6;
+      g.globalAlpha = hi && !hi[i] ? .35 : 1; g.fillStyle = hi && mark[i] ? "#FFFBEA" : p.L ? mix(PEAR, PEAR, 0) : mix(ROOT, ROOT, 0);
       g.beginPath(); g.arc((self.X(p) - v.left) * S, (y - v.top) * S, r, 0, 6.3); g.fill();
     });
     g.globalAlpha = 1;
