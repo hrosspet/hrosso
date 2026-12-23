@@ -7,7 +7,7 @@ The site is the folder `public/`. Open `public/index.html` in a browser to see i
 | | Who | What is shown |
 |---|---|---|
 | **Below the ground line** | Direct ancestors born 100+ years ago who died 30+ years ago (with no death date: born 110+ years ago) | Name, years, village, trade, parents, 26 stories, the map, the surname list. These are the limits Czech law uses for opening registers. |
-| **Above the ground line** | The people listed by hand in `build/living.json` | Name, relationships and, for the living, the town. Never a date, an address, a photo or a note. |
+| **Above the ground line** | The people listed by hand in `build/living.json` | Name and relationships; for the living the town, for people no longer living the years of birth and death. Never a date of somebody living, an address, a photo or a note. |
 | **Not on the site** | Everybody else in the family graph | Nothing. There is no hidden record of them in the files. |
 
 `build/check_privacy.py` searches every published file for the names of all other relatives and for anything that doesn't belong, and stops if it finds something.
@@ -40,7 +40,7 @@ First time only:
 
 GitHub's instructions: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
 
-An address such as `rod@hrosso.com` is free at Namecheap: Advanced DNS, Mail Settings, Email Forwarding; then Domain, Redirect Email, Add Forwarder.
+The contact address `contact@hrosso.com` is forwarded by Namecheap for free: Advanced DNS, Mail Settings, Email Forwarding; then Domain, Redirect Email, Add Forwarder.
 
 ## When the tree grows
 

@@ -22,14 +22,14 @@ for p in D["people"]:
     if not d and p["y"] > Y - 110: bad.append(f"no death date and younger than 110 years: {p['n']} {p['y']}")
     extra = set(p) - set("i n s y x g w b ba d h nm p dp t c q qc u L".split())      # qc: which of the links in c are not proven
     if extra: bad.append(f"unexpected field {extra} for {p['n']}")
-# 1b. above the ground line: only the people of living.json, and never a date, an address or a note
+# 1b. above the ground line: only the people of living.json, never an address or a note, and years only for people no longer living
 for p in LIV["people"]:
     extra = set(p) - V.FIELDS
     if extra: bad.append(f"unexpected field {extra} for {p['n']}")
+    if not p.get("dead") and ("b" in p or "d" in p): bad.append(f"a year for somebody living: {p['n']}")
     if p.get("dead") and p.get("town"): bad.append(f"a town for somebody who is not living: {p['n']}")
     if re.search(r"\d", p["n"] + p.get("born", "") + p.get("town", "")): bad.append(f"a number in the text about {p['n']}")
     if p.get("town") and p["town"] not in LIV["towns"]: bad.append(f"town without a position: {p['town']}")
-if re.search(r"\b(1[5-9]|20)\d\d\b(?!\.\d)", re.sub(r'"towns":.*', "", text.get("assets/living.js", ""))): bad.append("a year in living.js")
 allowed = {flat(x) for p in shown for x in (p["n"], p["n"].split()[0] + " " + p.get("born", ""), *p["n"].split(), p.get("born", ""))}
 # 2. names of everybody who is not public, in every spelling the graph has
 public_names = {flat(p["n"]) for p in D["people"]} | {flat((p["n"].split()[0]) + " " + p["h"]) for p in D["people"] if p.get("h")}
