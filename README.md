@@ -37,4 +37,6 @@ The source branches don't contain `public/assets/living.js` either, so a copy bu
 | `build/geocode.py` | Looks up village positions in OpenStreetMap |
 | `build/shots.sh` | Takes screenshots for checking |
 | `public/assets/roots.js` | Draws the flat roots |
+| `public/assets/crown.js` | Lays out and draws the pear tree above the ground from `living.js`; works without that file, then without names |
+| `public/assets/tree.js` | The flat tree page: moving, cards, search |
 | `public/assets/roots3d.js` | Draws the roots in 3D: the map is the real one, down is time |

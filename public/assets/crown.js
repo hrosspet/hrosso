@@ -4,8 +4,8 @@
 (function () {
   "use strict";
   var BARK = "#8F7650", EDGE = "#1D3A22", LIT = "#FFFBEA", TONES = ["#24482A", "#2C5530", "#3F6E38", "#5C8A3E", "#7FA44C"], BLUSH = "#C9783A", FONT = '"Clear Sans",sans-serif';
-  var ROW = [690, 557, 424, 291, 176], DROOP = [92, 82, 62, 44, 20];         // height of each generation in the middle, and how much lower it hangs at the sides
-  var PH = 45, STAG = 46;                                                    // height of a pear with its stalk; every other pear of the youngest row hangs higher
+  var DROOP = [92, 82, 62, 44, 20];         // how much lower each generation hangs at the sides than in the middle, youngest first
+  var PH = 45;                              // height of a pear with its stalk
   // the shapes of the home page (build/art.py)
   function leaf(L, W) { return "M0 0C" + [W * .75, -L * .18, W * .62, -L * .72, W * .04, -L].join(" ") + "C" + [-W * .6, -L * .74, -W * .72, -L * .2, 0, 0].join(" ") + "Z"; }
   var PEAR = new Path2D("M0 16C9 16 10 27 13 36C17 46 25 53 25 68C25 84 14 93 0 93C-14 93 -25 84 -25 68C-25 53 -17 46 -13 36C-10 27 -9 16 0 16Z"), CHEEK = new Path2D("M13 52C22 60 21 80 8 88C15 76 17 64 13 52Z"), STALK = new Path2D("M0 18C-1 10 1 4 4 -6"), LEAF = new Path2D(leaf(27, 14)), OLD = new Path2D(leaf(36, 19)), RIB = new Path2D("M0 -3L.6 -29");
@@ -49,21 +49,23 @@
     place(keep); this.unit = unit; this.of = of; this.cost = best; return now;
   };
 
-  C.layout = function (o) { // o: x0 (world), portrait
-    this.x0 = o.x0; this.tall = !!o.portrait; var P = this.P, self = this, kids = this.kids, kx = this.tall ? .6 : 1, ky = this.ky = this.tall ? 1.46 : 1; this.ph = this.tall ? .86 : 1;
-    this.X = []; this.Y = []; this.wood = []; this.spots = []; var th = this.trunkH = 104 * ky;
+  C.layout = function (o) { // o: x0 (world), portrait, tall (how much higher the crown is then), k (pixels per unit at the first view: names need more units when it is small)
+    this.x0 = o.x0; this.tall = !!o.portrait; var P = this.P, self = this, kids = this.kids, kx = this.tall ? .6 : 1, ky = this.ky = this.tall ? o.tall : 1; this.ph = this.tall ? .86 : 1; this.k0 = o.k;
+    var u1 = this.tall ? 1 : 1 / o.k, lh = 33 * u1, step = 97 + lh, low = 335, stag = Math.max(46, lh), ROW = [low + 3 * step - 6, low + 2 * step, low + step, low, low - 115];       // height of each generation; every other pear of the youngest row hangs higher by stag
+    this.X = []; this.Y = []; this.wood = []; this.spots = []; var th = 122 * ky;
     this.trunk = new Path2D("M-92 5C-54 " + -th * .3 + " -44 " + -th * .62 + " -41 " + -th + "L41 " + -th + "C44 " + -th * .62 + " 54 " + -th * .3 + " 92 5Z");
     if (!this.n) { this.wild(kx, ky); return; }
     var g = document.createElement("canvas").getContext("2d"); g.font = "400 13px " + FONT;
-    this.text = P.map(function (p) { var w = p.n.split(" "); return w.length < 2 ? w : [w.slice(0, -1).join(" "), w[w.length - 1]]; });
+    this.text = P.map(function (p) { var w = p.n.split(" "); return w.length < 2 ? w : [w.slice(0, -1).join(" "), w[w.length - 1]]; }); this.years = P.map(function (p) { return p.dead && p.b && p.d ? p.b + "–" + p.d : ""; });
     this.tw = this.text.map(function (t) { return Math.max.apply(null, t.map(function (s) { return g.measureText(s).width; })); });
-    var W = this.tw.map(function (w) { return Math.max(38, w + 4); }), rows = this.order(), unit = this.unit, of = this.of, x = this.X, size = P.map(function () { return 1; });
+    var W = this.tw.map(function (w) { return Math.max(38, w * u1 + 5); }), rows = this.order(), unit = this.unit, of = this.of, x = this.X, size = P.map(function () { return 1; });
     for (var q = 1; q < 5; q++) P.forEach(function (p, i) { if (p.gen === q) size[i] = 1 + kids[i].reduce(function (s, k) { return s + size[k]; }, 0); });
     function bough(i) { return 2.6 + 2.5 * Math.pow(size[i] - 1, .62); }           // how thick the branch of a person is
     function above(i) { return P[i].parents.length > 0; }
+    var up = [], n0 = 0; rows[0].forEach(function (u) { u.m.forEach(function (k) { up[k] = n0++ % 2; }); });
     function gap(row, a, b, same) { // space between neighbours in a row
-      if (row === 0) return (Math.max(W[a], W[b]) / 2 + 23 + Math.min(W[a], W[b]) / 2 + 23) / 2;
-      return W[a] / 2 + W[b] / 2 + (same ? 9 + (above(a) || above(b) ? 0 : bough(a) + 4) : 15 + Math.max(bough(a), bough(b)));
+      if (row === 0) { var hi = up[a] ? a : b, low = up[a] ? b : a; return Math.max(W[hi] / 2 + 21, W[low] / 2 + 9); }
+      return W[a] / 2 + W[b] / 2 + (same ? 9 + (above(a) || above(b) ? 0 : bough(a) + 14) : 15 + Math.max(bough(a), bough(b)));
     }
     function set(u) { x[u.m[0]] = u.x - u.w / 2; if (u.m.length > 1) x[u.m[1]] = u.x + u.w / 2; }
     rows.forEach(function (r, g) { r.forEach(function (u, i) { u.w = u.m.length > 1 ? gap(g, u.m[0], u.m[1], true) : 0; u.x = i * 100 - r.length * 50; set(u); }); });
@@ -87,11 +89,11 @@
       if (u.m.length < 2) return; var a = above(u.m[0]), b = above(u.m[1]); if (a === b) return; var k = a ? 0 : 1; if ((px(u.m[k]) < u.x) !== (k === 0)) { u.m.reverse(); set(u); }
     });
     relax(60);
-    var lo = 1e9, hi = -1e9; P.forEach(function (p, i) { lo = Math.min(lo, x[i] - W[i] / 2); hi = Math.max(hi, x[i] + W[i] / 2); }); var mid = (lo + hi) / 2, half = this.half = (hi - lo) / 2;
+    var lo = 1e9, hi = -1e9; P.forEach(function (p, i) { lo = Math.min(lo, x[i] - W[i] / 2); hi = Math.max(hi, x[i] + W[i] / 2); }); var mid = (lo + hi) / 2, half = (hi - lo) / 2;
     unit.forEach(function (u) { u.x -= mid; set(u); });
     var y = this.Y; rows.forEach(function (r, g) { var n = 0; r.forEach(function (u) {
       var t = u.x / half, free = u.m.every(function (k) { return !kids[k].length; }), h = ROW[g] - DROOP[g] * t * t; if (g === 1 && free) h += n++ % 2 ? 58 : 22; else if (g) n = 0;
-      u.m.forEach(function (k) { y[k] = -h * ky - (g === 0 && n++ % 2 ? STAG : 0); });
+      u.m.forEach(function (k) { y[k] = -h * ky - (up[k] ? stag : 0); });
     }); });
     unit.forEach(function (u) { u.x *= kx; }); x.forEach(function (v, i) { x[i] = v * kx; });
     // ---- the wood
@@ -104,21 +106,21 @@
       else { u.s = Math.abs(c - u.x) > 14 ? (c > u.x ? 1 : -1) : from >= u.x ? 1 : -1; J[u.id] = [u.x + u.s * (side(m[0]) + bough(m[0]) / 2 + 2), y[m[0]] - 12]; }
     });
     function start(k) { var q = P[k].parents, u = unit[of[q[0]]]; if (q.length > 1 || u.m.length < 2) return J[u.id]; return [x[q[0]] + (q[0] === u.m[0] ? -1 : 1) * 5, y[q[0]] - 8]; }     // child of only one of the two
-    function arch(p, k, s) { return bez(p, [p[0], p[1] - 24], [x[k] + s * side(k) * .7, y[k] - 5], [x[k], y[k] - 3], 7).slice(1); }
+    function arch(p, k, s) { return bez(p, [p[0], p[1] - (p[1] - y[k]) * .75], [x[k] + s * side(k) * .7, y[k] - 5], [x[k], y[k] - 3], 7).slice(1); }
+    function rise(a, b, n) { var dx = b[0] - a[0], dy = b[1] - a[1], f = Math.min(1, Math.abs(dx) / 150); return bez(a, [a[0] + dx * (.1 + .42 * f), a[1] + dy * (.5 - .3 * f)], [b[0] - dx * .04, b[1] - dy * (.5 + .12 * f)], b, n); }       // first outward, then up
     function hop(k, j) { return bez([x[k], y[k] - 3], [x[k] + (j[0] - x[k]) * .4, y[k] - 3], [j[0] - (j[0] - x[k]) * .3, j[1] + 3], j, 5).slice(1); }
     unit.forEach(function (u) { if (!u.m.some(above)) foot.push({ u: u, k: null }); else u.m.forEach(function (k) { if (!above(k) && P[k].roots.length) foot.push({ u: u, k: k }); }); });
     foot.forEach(function (f) { f.x = f.k == null ? J[f.u.id][0] : x[f.k]; }); foot.sort(function (a, b) { return a.x - b.x; });
     foot.forEach(function (f, i) { // from the trunk
-      var t = foot.length > 1 ? i / (foot.length - 1) * 2 - 1 : 0, u = f.u, w = bough(f.k == null ? u.m[0] : f.k), a = [t * 27, (-34 - 52 * (1 - Math.abs(t))) * ky], end = J[u.id], last = [], s, dx, dy;
-      if (f.k != null) { s = f.k === u.m[0] ? -1 : 1; end = [x[f.k] + s * (side(f.k) + w / 2 + 2), y[f.k] + 26]; last = arch(end, f.k, s).concat(hop(f.k, J[u.id])); }
+      var t = foot.length > 1 ? i / (foot.length - 1) * 2 - 1 : 0, u = f.u, w = bough(f.k == null ? u.m[0] : f.k), a = [t * 16, (-46 - 56 * (1 - Math.abs(t))) * ky], end = J[u.id], last = [], s, dx, dy;
+      if (f.k != null) { s = f.k === u.m[0] ? -1 : 1; end = [x[f.k] + s * (side(f.k) + w * .7 + 4), y[f.k] + 26]; last = arch(end, f.k, s).concat(hop(f.k, J[u.id])); }
       dx = end[0] - a[0]; dy = end[1] - a[1];
-      limb(bez(a, [a[0] + dx * .1, a[1] + dy * .62], [end[0] - dx * .04, end[1] - dy * .5], end, 22).concat(last), 25 + w * .75, Math.max(4, w * .9), { trunk: u.m, to: f.k });
+      var F = Math.min(1, Math.abs(dx) / 420); limb(bez(a, [a[0] + dx * (.1 + .34 * F), a[1] + dy * (.62 - .42 * F)], [end[0] - dx * .04, end[1] - dy * (.5 + .1 * F)], end, 22).concat(last), Math.max(25 + w * .75, 80 / foot.length), Math.max(4, w * .9), { trunk: u.m, to: f.k });
     });
     P.forEach(function (p, k) { // from the parents
-      if (!above(k)) return; var u = unit[of[k]], a = start(k), w = bough(k), two = u.m.length > 1, more = kids[k].length, s = a[0] < x[k] ? -1 : 1, end, pts, tail, dx, dy, f, j = J[u.id];
+      if (!above(k)) return; var u = unit[of[k]], a = start(k), w = bough(k), two = u.m.length > 1, more = kids[k].length, s = a[0] < x[k] ? -1 : 1, end, pts, tail, mid, j = J[u.id];
       if (two && above(u.m[0]) && above(u.m[1])) s = k === u.m[0] ? -1 : 1; else if (!two && more) s = u.s; else if (Math.abs(a[0] - x[k]) < 9) s = x[k] > 0 ? -1 : 1;
-      end = [x[k] + s * (side(k) + w / 2 + 1.5), y[k] + (more || two ? 34 : 30)]; dx = end[0] - a[0]; dy = end[1] - a[1]; f = Math.min(1, Math.abs(dx) / 150);
-      pts = bez(a, [a[0] + dx * .12 * f, a[1] + dy * (.55 - .2 * f)], [end[0] - dx * .06, end[1] - dy * (.6 - .1 * f)], end, 16);
+      end = [x[k] + s * (side(k) + w * .6 + 1.5), y[k] + ph + (p.gen === 0 ? lh * .3 : -10)]; if (up[k]) { mid = [x[k], y[k] + ph + lh + 10]; pts = rise(a, mid, 12).concat(bez(mid, [mid[0], mid[1] - 9], [end[0], end[1] + 12], end, 6).slice(1)); } else pts = rise(a, end, 16);
       tail = two ? arch(end, k, s).concat(hop(k, j)) : more ? bez(end, [end[0], end[1] - 14], [j[0], j[1] + 14], j, 4).slice(1) : arch(end, k, s);
       limb(pts.concat(tail), more ? w * 1.18 : 4.2, more ? w * .86 : 2.1, { kid: k, from: p.parents, cut: pts.length + (two ? 6 : 99) });
     });
@@ -130,20 +132,21 @@
     });
     wood.sort(function (a, b) { return (b.trunk ? 1 : 0) - (a.trunk ? 1 : 0) || a.w0 - b.w0; });
     P.forEach(function (p, i) { self.spots.push([x[i], y[i] + 6], [x[i], y[i] + ph + 14]); }); wood.forEach(function (l) { l.pts.forEach(function (q, i) { if (i % 3 === 0 && q[1] < -190 * ky) self.spots.push(q); }); });
-    this.leaves(78, .84);
+    this.leaves(66, .92);
   };
   function shape(pts, w0, w1) { // a branch that gets thinner
     var n = pts.length - 1, l = [], r = [], len = [0], i; for (i = 1; i <= n; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    for (i = 0; i <= n; i++) { var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], t = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2, w = (w0 + (w1 - w0) * Math.pow(len[i] / len[n], .8)) / 2; l.push([pts[i][0] + Math.cos(t) * w, pts[i][1] + Math.sin(t) * w]); r.push([pts[i][0] - Math.cos(t) * w, pts[i][1] - Math.sin(t) * w]); }
-    var p = new Path2D(); l.concat(r.reverse()).forEach(function (q, i) { if (i) p.lineTo(q[0], q[1]); else p.moveTo(q[0], q[1]); }); p.closePath(); return p;
+    for (i = 0; i <= n; i++) { var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], t = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2, w = (w0 + (w1 - w0) * Math.pow(len[i] / len[n], .7)) / 2; l.push([pts[i][0] + Math.cos(t) * w, pts[i][1] + Math.sin(t) * w]); r.push([pts[i][0] - Math.cos(t) * w, pts[i][1] - Math.sin(t) * w]); }
+    var p = new Path2D(); p.moveTo(l[0][0], l[0][1]); smooth(p, l); p.lineTo(r[n][0], r[n][1]); smooth(p, r.reverse()); p.closePath(); return p;
   }
+  function smooth(p, q) { for (var i = 1, n = q.length - 1; i < n; i++) p.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); p.lineTo(q[n][0], q[n][1]); }
   C.wild = function (kx, ky) { // no list of people: the same tree without names
-    var self = this; this.half = 520; this.fruit = []; this.tw = []; this.text = [];
+    var self = this; this.fruit = []; this.tw = []; this.text = []; this.years = [];
     for (var i = 0; i < 13; i++) {
       var t = i / 6 - 1, e = [t * 480 * kx, (-640 + 330 * t * t + (i % 2 ? 70 : 0)) * ky], a = [t * 25, -80 * ky], l = bez(a, [a[0] + e[0] * .12, a[1] + (e[1] - a[1]) * .6], [e[0] * .8, e[1] + 120 * ky], e, 20), w = 26 - 9 * Math.abs(t);
       this.wood.push({ pts: l, w0: w, w1: 3, path: shape(l, w, 3) }); l.forEach(function (q, n) { if (n > 8) self.spots.push(q); }); this.fruit.push(e, [l[14][0] + 30 * kx, l[14][1]]);
     }
-    this.leaves(78, .84);
+    this.leaves(66, .92);
   };
   C.leaves = function (step, k) { // clumps of leaves in a round crown around everybody; quiet and dark behind the branches, lit at the rim
     var R = seeded(29), Q = this.spots, ky = this.ky, cy = mean(Q.map(function (q) { return q[1]; })) + 30, N = 90, r = [], i, n, self = this, out = [], clumps = [], calm = {}, cell = 26;
@@ -154,21 +157,20 @@
     var bx = Math.max.apply(null, r) + 20;
     for (n = 0; n < 16000; n++) { var x = (R() * 2 - 1) * bx, y = cy + (R() * 2 - 1) * bx, d = rim(x, y); if (d < 26 || y > -128 * ky) continue; if (clumps.every(function (c) { return Math.hypot(c[0] - x, (c[1] - y) * 1.1) > step; })) clumps.push([x, y, d, y + R() * 50 - 25]); }
     clumps.sort(function (a, b) { return a[3] - b[3]; });
-    // places that must stay calm: names, pears, branches
-    function mark(x, y) { calm[Math.floor(x / cell) + "/" + Math.floor(y / cell)] = 1; } function quiet(x, y) { return calm[Math.floor(x / cell) + "/" + Math.floor(y / cell)]; }
-    this.X.forEach(function (x, i) { for (var a = -self.tw[i] / 2 - 8; a <= self.tw[i] / 2 + 8; a += 13) for (var b = -4; b < PH + 42; b += 13) mark(x + a, self.Y[i] + b); }); this.wood.forEach(function (l) { l.pts.forEach(function (q) { mark(q[0], q[1]); }); });
+    // behind names, pears and branches the leaves stay dark
+    function mark(x, y, t) { var q = Math.floor(x / cell) + "/" + Math.floor(y / cell); calm[q] = Math.min(t, calm[q] == null ? 9 : calm[q]); } function quiet(x, y) { var q = calm[Math.floor(x / cell) + "/" + Math.floor(y / cell)]; return q == null ? 4 : q; }
+    var u1 = this.tall ? 1 : 1 / this.k0; this.wood.forEach(function (l) { l.pts.forEach(function (q) { mark(q[0], q[1], 1.6); }); });
+    this.X.forEach(function (x, i) { var w = self.tw[i] * u1 / 2 + 8, h = PH + (self.text[i].length + (self.years[i] ? 1 : 0)) * 16 * u1; for (var a = -w; a <= w; a += 8) for (var b = 0; b <= h + 6; b += 8) mark(x + a, self.Y[i] + b, .6); });
+    function put(x, y, turn, lv) { var col = lv < .7 ? 0 : lv < 1.35 ? 1 : lv < 2.1 ? 2 : lv < 2.75 ? 3 : 4, q = quiet(x, y); if (col > q) col = Math.floor(q + R()); out.push([x, y, turn, (.72 + R() * .4) * k, col]); }
     clumps.forEach(function (c) {
-      var light = .5 + .3 * c[0] / bx - .42 * (c[1] - cy) / (bx * .7), deep = Math.min(1, c[2] / 120);
-      [[13, 62, 0, 9], [12, 54, 3, 0], [9, 40, 11, -15]].forEach(function (t, tone) {
-        for (var m = 0; m < t[0]; m++) {
-          var a = R() * 2 * Math.PI, q = Math.sqrt(R()) * t[1], x = c[0] + Math.cos(a) * q + t[2], y = c[1] + Math.sin(a) * q * .86 + t[3], lv = tone + light * 1.25 + R() * 1.1 - .55 - deep * 1.5, col = lv < .7 ? 0 : lv < 1.35 ? 1 : lv < 2.1 ? 2 : lv < 2.75 ? 3 : 4;
-          if (quiet(x, y)) col = Math.min(col, R() < .75 ? 0 : 1); else if (deep > .6) col = Math.min(col, 2);
-          out.push([x, y, Math.atan2(y - c[1], x - c[0]) + Math.PI / 2 + R() * 2.1 - 1.05, (.72 + R() * .4) * k, col]);
-        }
+      var light = .5 + .34 * c[0] / bx - .42 * (c[1] - cy) / (bx * .62) - .3 * Math.min(1, c[2] / 160);
+      [[15, 56, 0, 9], [15, 48, 3, 0], [11, 37, 10, -14]].forEach(function (t, tone) {
+        for (var m = 0; m < t[0]; m++) { var a = R() * 2 * Math.PI, q = Math.sqrt(R()) * t[1], x = c[0] + Math.cos(a) * q + t[2], y = c[1] + Math.sin(a) * q * .86 + t[3]; put(x, y, Math.atan2(y - c[1], x - c[0]) + Math.PI / 2 + R() * 2.1 - 1.05, tone + light * 1.25 + R() * 1.1 - .55); }
       });
     });
-    var b = this.b = { l: 1e9, r: -1e9, t: 1e9 }; out.forEach(function (l) { b.l = Math.min(b.l, l[0] - 18); b.r = Math.max(b.r, l[0] + 18); b.t = Math.min(b.t, l[1] - 18); });
-    this.lf = out; this.clumps = clumps; this.cache = null;
+    this.X.forEach(function (x, i) { var w = self.tw[i] * u1 / 2 + 6, h = (self.text[i].length + (self.years[i] ? 1 : 0)) * 16 * u1; for (var n = 0; n < w * h / 38; n++) put(x + (R() * 2 - 1) * w, self.Y[i] + PH * self.ph + 8 + R() * h, R() * 6.3, 0); });        // no holes behind the names
+    var b = this.b = { l: 1e9, r: -1e9, t: 1e9 }; out.forEach(function (l) { b.l = Math.min(b.l, l[0] - 30); b.r = Math.max(b.r, l[0] + 30); b.t = Math.min(b.t, l[1] - 30); });
+    this.lf = out; this.cache = null;
   };
   C.wx = function (i) { return this.x0 + this.X[i] * this.K; };
   C.wy = function (i) { return (this.Y[i] + PH * .5) * this.K; };
@@ -176,8 +178,6 @@
 
   // ---- drawing
   C.paint = function (g, k, ox, oy, w, h) { // all leaves in sight; k: pixels per unit
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = TONES[0];
-    this.clumps.forEach(function (c) { if (c[2] < 55) return; g.beginPath(); g.arc((c[0] - ox) * k, (c[1] - oy) * k, 46 * k, 0, 6.3); g.fill(); });
     this.lf.forEach(function (l) { var x = (l[0] - ox) * k, y = (l[1] - oy) * k, m = 26 * k; if (x < -m || y < -m || x > w + m || y > h + m) return; var s = Math.sin(l[2]) * l[3] * k, c = Math.cos(l[2]) * l[3] * k; g.setTransform(c, s, -s, c, x, y); g.fillStyle = TONES[l[4]]; g.fill(LEAF); });
   };
   C.foliage = function (g, v, k) { // while something moves a picture of the leaves is enough; standing still they are drawn sharp
@@ -190,13 +190,13 @@
   C.draw = function (g, v, lit) { // v as in Roots.draw, plus first (scale of the first view in own units) and moving; lit: result of way()
     var k = this.k = v.scale * this.K, self = this, tx = (this.x0 - v.left) * v.scale, ty = -v.top * v.scale, s = PH / 93 * this.ph; this.boxes = []; if (ty < 0) return;
     this.foliage(g, v, k);
-    g.setTransform(v.dpr * k, 0, 0, v.dpr * k, tx * v.dpr, ty * v.dpr); g.lineCap = "round"; g.lineJoin = "round"; g.fillStyle = BARK; g.fill(this.trunk);
-    g.strokeStyle = EDGE; g.lineWidth = 2.4; g.globalAlpha = .55; this.wood.forEach(function (l) { if (!l.trunk) g.stroke(l.path); }); g.globalAlpha = 1; this.wood.forEach(function (l) { g.fill(l.path); });
+    g.setTransform(v.dpr * k, 0, 0, v.dpr * k, tx * v.dpr, ty * v.dpr); g.lineCap = "round"; g.lineJoin = "round"; g.fillStyle = BARK;
+    g.strokeStyle = EDGE; g.lineWidth = 2.4 / Math.max(1, k); g.globalAlpha = .55; this.wood.forEach(function (l) { if (!l.trunk) g.stroke(l.path); }); g.globalAlpha = 1; g.fill(this.trunk); this.wood.forEach(function (l) { g.fill(l.path); });
     if (lit) { // the way through the branches, and through the trunk down to the roots
       g.strokeStyle = LIT;
       this.wood.forEach(function (l, i) {
-        var n = lit.w[i]; if (!n) return; g.lineWidth = Math.max(2.2 / k, Math.min(5, l.w1 * .55 + 1)); g.beginPath(); l.pts.forEach(function (q, j) { if (j >= n) return; if (j) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke();
-        lit.roots.forEach(function (r) { if (r.wood !== i) return; var a = (r.x - self.x0) / self.K, b = l.pts[0]; g.beginPath(); g.moveTo(a, 0); g.bezierCurveTo(a * .55, b[1] * .45, b[0], b[1] * .4, b[0], b[1]); g.stroke(); });
+        var n = lit.w[i]; if (!n) return; g.lineWidth = Math.max(2.2 / k, Math.min(5, l.w1 * .55 + 1)); g.beginPath(); g.moveTo(l.pts[0][0], l.pts[0][1]); smooth(g, l.pts.slice(0, n)); g.stroke();
+        lit.roots.forEach(function (r) { if (r.wood !== i) return; var a = (r.x - self.x0) / self.K, b = l.pts[0], c = l.pts[1], d = -b[1] * .4 / Math.hypot(c[0] - b[0], c[1] - b[1]); g.beginPath(); g.moveTo(a, 0); g.bezierCurveTo(a * .8, b[1] * .4, b[0] - (c[0] - b[0]) * d, b[1] - (c[1] - b[1]) * d, b[0], b[1]); g.stroke(); });
       });
     }
     if (!this.n) this.fruit.forEach(function (q) { g.save(); g.translate(q[0], q[1]); g.scale(s, s); pear(g); g.restore(); });
@@ -210,21 +210,26 @@
     g.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
   };
   function pear(g) { var a = g.globalAlpha; g.strokeStyle = "#5A4327"; g.lineWidth = 4; g.stroke(STALK); g.fillStyle = "#E3C643"; g.fill(PEAR); g.globalAlpha = a * .55; g.fillStyle = BLUSH; g.fill(CHEEK); g.globalAlpha = a; }
-  C.names = function (g, v, lit, first) { // two short lines under each pear; whoever does not fit waits until there is room. first: people who go before the others
-    var S = v.scale, self = this, k = this.k, px = Math.max(12.5, Math.min(17, 13 * Math.pow(k / v.first, .45))), lh = px * 1.12, used = [], ps = PH * this.ph * k; if (v.top > 0) return;
+  C.names = function (g, v, lit, now) { // two short lines under each pear; whoever does not fit waits until there is room, and from far away nobody is named. now: the person selected
+    var S = v.scale, first = now ? [now - 1] : [], self = this, k = this.k, px = Math.max(13, Math.min(17, 13 * Math.pow(k, .45))), lh = px * 1.12, used = [], late = [], ps = PH * this.ph * k; if (v.top > 0) return;
     g.textBaseline = "middle"; g.textAlign = "center"; g.lineJoin = "round";
     var at = this.P.map(function (p, i) { return [(self.wx(i) - v.left) * S, (self.Y[i] * self.K - v.top) * S]; });
     var order = this.rank = this.rank || this.P.map(function (p, i) { return i; }).sort(function (a, b) { return self.P[b].gen - self.P[a].gen || a - b; });
-    if (first.length) order = first.concat(order.filter(function (i) { return first.indexOf(i) < 0; }));
+    if (lit) { first = first.concat(order.filter(function (i) { return lit.p[i] && first.indexOf(i) < 0; })); order = first.concat(order.filter(function (i) { return first.indexOf(i) < 0; })); }
     var body = at.map(function (q) { return [q[0] - ps * .22, q[1] + ps * .12, q[0] + ps * .22, q[1] + ps * .95]; });
     this.boxes = body.map(function (b, i) { return { i: i, b: [b[0] - 4, b[1] - 4, b[2] + 4, b[3] + 3] }; }); this.shown = 0;
     order.forEach(function (i, n) {
-      var t = self.text[i], w = self.tw[i] * px / 13, x = at[i][0], y = at[i][1] + ps + px * .72 + 1, q = [x - w / 2 - 2, y - px * .6, x + w / 2 + 2, y + lh * (t.length - 1) + px * .56];
+      if (k < v.first * .72 && !(lit && lit.p[i])) return; var t = self.text[i], w = self.tw[i] * px / 13, x = at[i][0], y = at[i][1] + ps + px * .72 + 1, q = [x - w / 2 - 2, y - px * .6, x + w / 2 + 2, y + lh * (t.length - 1) + px * .56];
       function hits(u) { return q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]; }
-      if (!(n === 0 && first.length) && (used.some(hits) || body.some(function (b, j) { return j !== i && hits(b); }))) return;
+      if ((n || !now) && (used.some(hits) || body.some(function (b, j) { return j !== i && hits(b); }))) return;
       used.push(q); self.shown++; if (q[2] < 0 || q[0] > v.w || q[3] < 0 || q[1] > v.h) return; self.boxes.push({ i: i, b: q });
       var on = lit && lit.p[i]; g.font = (on ? "700 " : "400 ") + px + "px " + FONT; g.globalAlpha = lit && !on ? .5 : 1; g.strokeStyle = "rgba(29,58,34,.88)"; g.lineWidth = 4; g.fillStyle = on ? LIT : self.P[i].dead ? "#CFD6B4" : "#F6F9F5";
       t.forEach(function (s, n) { g.strokeText(s, x, y + n * lh); }); t.forEach(function (s, n) { g.fillText(s, x, y + n * lh); });
+      if (self.years[i]) late.push([i, x, y + t.length * lh, g.globalAlpha, g.fillStyle]);
+    });
+    late.forEach(function (o) { // years of those who are no longer living, where there is still room
+      var w = px * 2.7, q = [o[1] - w, o[2] - px * .5, o[1] + w, o[2] + px * .5]; if (used.concat(body).some(function (u) { return q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]; })) return; used.push(q);
+      g.font = "400 " + (px - 1) + "px " + FONT; g.globalAlpha = o[3]; g.strokeText(self.years[o[0]], o[1], o[2]); g.globalAlpha = o[3] * .82; g.fillStyle = o[4]; g.fillText(self.years[o[0]], o[1], o[2]);
     });
     g.globalAlpha = 1; g.textAlign = "left";
   };

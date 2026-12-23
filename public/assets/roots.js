@@ -9,7 +9,7 @@
 
   function Roots(canvas, data) {
     this.c = canvas; this.g = canvas.getContext("2d"); this.P = data.people; this.ground = data.ground; this.data = data;
-    this.front = 1e9; this.hi = null; this.lit = null; this.mark = null; this.foot = 88; this.links = []; this.sx = 1000; this.x0 = 0; this.trunk = 500; this.k = 18; this.wide = 1;
+    this.front = 1e9; this.hi = null; this.lit = null; this.mark = null; this.foot = 88; this.cap = 1e9; this.links = []; this.sx = 1000; this.x0 = 0; this.trunk = 500; this.k = 18; this.wide = 1;
   }
   var R = Roots.prototype;
   R.X = function (p) { return this.x0 + p.x * this.sx; };
@@ -66,7 +66,7 @@
     });
   };
   R.path = function (i) { var s = {}, q = [i]; while (q.length) { var a = q.pop(); if (s[a]) continue; s[a] = 1; this.P[a].c.forEach(function (c) { q.push(c); }); } return s; };
-  R.draw = function (view) { // view: w, h, top, left, scale, dpr. Highlighted: the way up from this.hi, or this.lit (stays bright) and this.mark (drawn white)
+  R.draw = function (view) { // view: w, h, top, left, scale, dpr. Highlighted: the way up from this.hi, or this.lit (stays bright) and this.mark (drawn white, at most this.cap wide)
     var g = this.g, v = view, S = v.scale, self = this, hi = this.lit || (this.hi == null ? null : this.path(this.hi)), mark = this.mark || hi;
     g.setTransform(v.dpr, 0, 0, v.dpr, 0, 0); this.soil(v.w, v.h, v.top, S, v.left); g.lineCap = "round"; g.lineJoin = "round";
     var y0 = v.top - 20 / S, y1 = v.top + v.h / S + 20 / S;
@@ -77,7 +77,7 @@
         var a = l.pts[s0], b = l.pts[s0 = Math.min(end, s0 + hop)], hi = Math.max(a[1], b[1]), lo = Math.min(a[1], b[1]);
         if (l.q && n % 2 && end > 6) { gap = true; continue; }
         if (hi < y0 || lo > y1 || lo > self.front) { if (open) { g.stroke(); open = false; } last = null; if (lo > self.front) return; continue; }
-        var grow = Math.min(1, Math.max(0, (self.front - b[1]) / 130)), wd = (a[2] + b[2]) / 2 * (.25 + .75 * grow) * S; if (on) wd += 2.2;
+        var grow = Math.min(1, Math.max(0, (self.front - b[1]) / 130)), wd = (a[2] + b[2]) / 2 * (.25 + .75 * grow) * S; if (on) wd = Math.min(wd + 2.2, self.cap);
         wd = Math.max(.55, wd); wd = wd < 3 ? Math.round(wd * 3) / 3 : Math.round(wd * 2) / 2;
         var tone = on ? 99 : Math.round(Math.min(1, l.me ? b[1] / 160 + .25 : b[1] / 420) * 24), id = tone + "/" + wd;
         if (id !== last) {

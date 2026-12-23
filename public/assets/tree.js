@@ -26,7 +26,7 @@
   function draw() {
     tick = false; var v = { w: W, h: H, top: T, left: L, scale: S, dpr: dpr, first: first }, g = R.g, now = sel == null ? hover : sel, lit = light(now), k = S * C.K, gy = -T * S;
     v.moving = C.soft(v) && performance.now() - stir < 130; clearTimeout(rest); if (v.moving) rest = setTimeout(ask, 150);
-    R.lit = lit && lit.down; R.mark = lit && lit.mark; R.draw(v);
+    R.lit = lit && lit.down; R.mark = lit && lit.mark; R.cap = Math.max(4, 7 * S); R.draw(v);
     if (gy > 0) { g.fillStyle = "#DCEAF0"; g.fillRect(0, 0, W, gy); }
     C.draw(g, v, lit);
     if (gy > -20 && gy < H + 40) { // the ground line
@@ -35,23 +35,23 @@
     document.body.classList.toggle("aloft", gy > H - 44);
     g.font = '400 13px "Clear Sans",sans-serif'; g.textBaseline = "middle"; // years on the left edge
     var step = KY * S * 10 > 34 ? 10 : KY * S * 25 > 34 ? 25 : 50;
-    for (var y = 1500; y <= D.ground; y += step) { var yy = (R.Y(y) - T) * S; if (yy < top + 8 || yy > H - 20) continue; g.fillStyle = "rgba(243,233,210,.62)"; g.fillText(y, 10, yy); g.fillStyle = "rgba(243,233,210,.12)"; g.fillRect(46, yy, W, 1); }
+    for (var y = 1500; y <= D.ground; y += step) { var yy = (R.Y(y) - T) * S; if (yy < Math.max(top, gy + 6) + 8 || yy > H - 20) continue; g.fillStyle = "rgba(243,233,210,.62)"; g.fillText(y, 10, yy); g.fillStyle = "rgba(243,233,210,.12)"; g.fillRect(46, yy, W, 1); }
     var l = order.filter(function (i) { return P[i].L || P[i].w > 30 / Math.pow(S, 2.4) - 3; });
     if (now != null && now < N) { var hp = lit.down; l = order.filter(function (i) { return hp[i]; }).concat(S > 1.1 ? l.filter(function (i) { return !hp[i]; }) : []); }
     R.labels({ w: W, h: H, top: T, left: L, scale: S, blocked: [[0, 0, 44, H], [0, 0, W, Math.max(top, gy + 6)]].concat(card.hidden || W < 861 ? [] : [[W - 376, 0, W, 84 + card.offsetHeight]]) }, l, 14);
-    C.names(g, v, lit, now >= N ? [now - N] : []);
+    C.names(g, v, lit, now >= N ? now - N + 1 : 0);
   }
   function clamp() { var b = bounds(), vw = W / S, vh = H / S; L = Math.min(b.r - vw * .35, Math.max(b.l - vw * .65, L)); T = Math.min(b.b - vh * .4, Math.max(b.t - vh * .5, T)); }
   function fit() { var b = bounds(), h = H - top - 10; S = Math.max(W < 860 ? h / (b.b - b.t) : 0, Math.min(W / (b.r - b.l), h / (b.b - b.t))); L = (b.l + b.r) / 2 - W / S / 2; if (W < 860) L = R.trunk - W / S / 2; T = b.t - (top + 6) / S; ask(); }
   function start() { // first view: the whole crown, and the roots begin below it
-    top = bar.offsetHeight; var tall = W < 700 && H > W, soil = Math.max(84, H * .115), b; if (C.x0 !== R.trunk || C.tall !== tall) C.layout({ x0: R.trunk, portrait: tall }); b = C.box();
-    S = Math.min((W - 20) / (b.r - b.l), (H - top - 8 - soil) / -b.t); first = S * C.K; L = (b.l + b.r) / 2 - W / S / 2; T = -Math.min(H - soil, top + 8 - b.t * S + Math.max(0, H - soil - top - 8 + b.t * S) * .3) / S; ask();
+    top = bar.offsetHeight; var tall = W < 700 && H > W, soil = Math.max(84, H * .115), free = H - top - 8 - soil, k = Math.round(Math.max(.58, Math.min(1.15, free / 905)) * 25) / 25, b; if (C.x0 !== R.trunk || C.tall !== tall || !tall && C.k0 !== k) C.layout({ x0: R.trunk, portrait: tall, k: k, tall: Math.max(1.1, Math.min(2.1, free / (W - 20) * 1.18)) }); b = C.box();
+    S = Math.min((W - 20) / (b.r - b.l), free / -b.t); first = S * C.K; L = (b.l + b.r) / 2 - W / S / 2; T = -Math.min(H - soil, top + 8 - b.t * S + Math.max(0, H - soil - top - 8 + b.t * S) * .3) / S; ask();
   }
   function zoom(f, x, y) { touch(); var n = Math.min(7, Math.max(.16, S * f)); L += x / S - x / n; T += y / S - y / n; S = n; clamp(); ask(); }
   function size() { W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; ask(); }
   function wx(i) { return i < N ? R.X(P[i]) : C.wx(i - N); } function wy(i) { return i < N ? R.Y(P[i].y) : C.wy(i - N); }
   var fly; function go(i, z) {
-    cancelAnimationFrame(fly); var s0 = S, s1 = Math.max(S, z || (i < N ? 1.5 : Math.min(1.5, 1.15 / C.K / Math.min(1, C.tall ? .6 : 1)))), sheet = W < 861, tx = wx(i) - (W / 2 - (sheet ? 0 : 150)) / s1, ty = wy(i) - (sheet ? H * .28 : H * .5) / s1, l0 = L, t0 = T, a = performance.now(), ms = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 650; untouched = false;
+    cancelAnimationFrame(fly); var s0 = S, s1 = Math.max(S, z || (i < N ? 1.5 : C.tall ? 1.15 : .82)), sheet = W < 861, tx = wx(i) - (W / 2 - (sheet ? 0 : 150)) / s1, ty = wy(i) - (sheet ? H * .28 : H * .5) / s1, l0 = L, t0 = T, a = performance.now(), ms = matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 650; untouched = false;
     (function f(t) { var e = ms ? Math.min(1, (t - a) / ms) : 1; e = e < 0 ? 0 : 1 - Math.pow(1 - e, 3); S = s0 + (s1 - s0) * e; L = l0 + (tx - l0) * e; T = t0 + (ty - t0) * e; if (e < 1) stir = performance.now(); draw(); if (e < 1) fly = requestAnimationFrame(f); })(a);
   }
   function hidden(i) { var x = (wx(i) - L) * S, y = (wy(i) - T) * S; return W < 861 ? y > H - card.offsetHeight - 60 : x > W - 430 && y < 100 + card.offsetHeight; }        // under the card
@@ -67,7 +67,7 @@
   }
   function living(k, p) {
     var d = el("dl"), up = function (j) { return j + N; }, a = function (t, l) { if (!l.length) return; d.appendChild(el("dt", "", t)); l.forEach(function (j) { d.appendChild(link(j)); }); };
-    card.appendChild(el("h2", "", p.n)); if (p.born) card.appendChild(el("div", "", U.nee.replace("{s}", p.born))); if (p.dead) card.appendChild(el("div", "", U.dead));
+    card.appendChild(el("h2", "", p.n)); if (p.born) card.appendChild(el("div", "", U.nee.replace("{s}", p.born))); if (p.dead) card.appendChild(el("div", "", p.b && p.d ? U.born + " " + p.b + ", " + U.died + " " + p.d : U.dead));
     if (p.town) { d.appendChild(el("dt", "", U.town)); d.appendChild(el("dd", "", p.town)); }
     a(U.parents, p.parents.map(up).concat(p.roots)); if (p.partner != null) a(U.partner, [up(p.partner)]);
     a(U.siblings, A.map(function (q, j) { return j; }).filter(function (j) { return j !== k && (A[j].parents.some(function (x) { return p.parents.indexOf(x) >= 0; }) || A[j].roots.some(function (x) { return p.roots.indexOf(x) >= 0; })); }).map(up));
@@ -104,7 +104,7 @@
   function flat(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   var hay = P.map(function (p) { return flat(p.n + " " + (p.h || "") + " " + (p.p || "") + " " + (p.dp || "")); });
   hay = hay.concat(A.map(function (p) { return flat(p.n + " " + (p.born || "") + " " + (p.town || "")); }));
-  function line(i) { var p = who(i); return p.n + (i < N ? ", " + span(p) + (p.p ? ", " + p.p : "") : (p.born ? ", " + U.nee.replace("{s}", p.born) : "") + (p.town ? ", " + p.town : "")); }
+  function line(i) { var p = who(i); return p.n + (i < N ? ", " + span(p) + (p.p ? ", " + p.p : "") : (p.born ? ", " + U.nee.replace("{s}", p.born) : "") + (p.b && p.d ? ", " + p.b + "–" + p.d : "") + (p.town ? ", " + p.town : "")); }
   var all = A.map(function (p, k) { return k + N; }).concat(order);
   q.addEventListener("input", function () {
     var w = flat(q.value).split(/\s+/).filter(Boolean); list.innerHTML = ""; list.hidden = !w.length; if (!w.length) return;

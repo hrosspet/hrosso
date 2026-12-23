@@ -119,7 +119,7 @@ footer{background:var(--ink);color:#DDE8DC;padding:34px var(--gut);font-size:15p
 .find li span{padding:7px 14px;display:block}
 .zoom{position:fixed;right:18px;bottom:18px;display:flex;gap:8px;z-index:5}
 .zoom button{font:700 17px/1 var(--text);min-width:46px;height:46px;border:0;border-radius:4px;background:var(--root);color:#2B2019;cursor:pointer;padding:0 14px}.zoom button:hover{background:var(--pear)}
-.helpline{position:fixed;left:62px;bottom:18px;z-index:4;font-size:15px;max-width:min(46ch,55vw);margin:0;opacity:.85;pointer-events:none}.aloft .helpline{color:var(--ink)}
+.helpline{position:fixed;left:62px;bottom:18px;z-index:4;font-size:15px;max-width:min(46ch,55vw);margin:0;opacity:.85;pointer-events:none;text-shadow:0 0 8px #2B2019,0 0 3px #2B2019}.aloft .helpline{display:none}
 .card{position:fixed;top:76px;right:18px;width:min(350px,calc(100vw - 36px));max-height:calc(100dvh - 160px);overflow:auto;background:var(--air);color:var(--ink);padding:22px 24px 24px;border-radius:6px;z-index:6}
 .card[hidden]{display:none}.card h2{font-size:29px;padding-right:34px}.card .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:inherit}
 .card dl{margin:14px 0 0}.card dt{font:700 16px/1.4 var(--display);margin-top:12px}.card dd{margin:0}
@@ -148,7 +148,7 @@ footer{background:var(--ink);color:#DDE8DC;padding:34px var(--gut);font-size:15p
  .name,.realm,.sources,.kin{padding-top:76px;padding-bottom:70px}.name .cols,.realm .head{display:block}
  .spell li{display:block;margin-bottom:22px}.spell strong{font-size:15.5vw}.spell small{display:block}.spell small b{display:inline;margin-right:.5em}.realm text{font-size:27px}
  .ctl{display:block}.ctl button{margin-bottom:10px}.kin .more{margin-left:0;display:block}
- .names .v{display:none}.helpline{display:none}.card{top:auto;bottom:0;right:0;left:0;width:auto;max-height:56dvh;border-radius:10px 10px 0 0}.bar .home{width:92px}.bar a.names-l{display:none}
+ .names .v{display:none}.helpline{display:none}.card{top:auto;bottom:0;right:0;left:0;width:auto;max-height:56dvh;border-radius:10px 10px 0 0}.bar .home{width:92px}.find{flex-basis:150px}.bar a.names-l{display:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 @media(min-width:861px){.hud3~.card{max-height:calc(100dvh - 276px)}}
