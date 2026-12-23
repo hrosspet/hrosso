@@ -4,7 +4,7 @@ Only ../public is meant to be published. Settings are in config.json."""
 import json, os, re, shutil, subprocess, sys, html, collections, datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.normpath(os.path.join(HERE, "..", "public"))
 sys.path.insert(0, HERE)
-import export as X, content as C, art as A
+import export as X, content as C, art as A, living as V
 from fontTools import subset
 E = html.escape
 CFG = json.load(open(os.path.join(HERE, "config.json")))
@@ -35,7 +35,7 @@ def project(places):
     for t, (la, lo) in towns.items():
         x, y = f(lo, la); left = t == "Praha"          # the villages by the Elbe are right of Prague
         names += f'<circle class="town" cx="{x}" cy="{y}" r="2.4"/><text x="{x + (-6 if left else 6):.1f}" y="{y+4.5:.1f}" text-anchor="{"end" if left else "start"}">{t}</text>'
-    return paths, names, [[f(*p) for p in q] for r in rr.values() for q in r], {k: f(v["lon"], v["lat"]) for k, v in places.items() if v}, round((y1 - min(lat)) * s)
+    return paths, names, [[f(*p) for p in q] for r in rr.values() for q in r], {k: f(v["lon"], v["lat"]) for k, v in places.items() if v}, round((y1 - min(lat)) * s), f
 
 def earclip(r):
     """Cuts a country outline into triangles for the 3D map."""
@@ -68,11 +68,12 @@ def main():
     gen = {}
     def g(i): return gen.setdefault(i, 1 + max((g(c) for c in ppl[i]["c"]), default=3))     # 3 younger generations are above the ground
     gmax = max(g(i) for i in range(len(ppl)))
-    land, towns, rings, xy, mh = project(json.load(open(os.path.join(HERE, "places.json")))); used = {r.get("p") for r in ppl} | {r.get("dp") for r in ppl}; xy = {k: v for k, v in xy.items() if k in used}
+    land, towns, rings, xy, mh, proj = project(json.load(open(os.path.join(HERE, "places.json")))); used = {r.get("p") for r in ppl} | {r.get("dp") for r in ppl}; xy = {k: v for k, v in xy.items() if k in used}
     first = min(r["y"] for r in ppl); data = dict(ground=GROUND, first=first, people=clean, places=xy)
     json_ = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     open(f"{PUB}/assets/family.js", "w").write("window.FAM=" + json_(data) + ";")
     open(f"{PUB}/assets/map.js", "w").write("window.MAP=" + json_(dict(tree=[400, 215], rings=rings, tris=[p for r in rings for p in earclip(r)])) + ";")
+    alive = V.build(ppl, G, proj)
     surn = collections.defaultdict(list)
     masc = {r["_s"] for r in ppl if r["s"] == "M"}
     for r in ppl: surn[C.norm_surname(r["_s"], masc)].append(r)
