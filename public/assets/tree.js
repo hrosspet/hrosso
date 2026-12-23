@@ -44,7 +44,8 @@
   function clamp() { var b = bounds(), vw = W / S, vh = H / S; L = Math.min(b.r - vw * .35, Math.max(b.l - vw * .65, L)); T = Math.min(b.b - vh * .4, Math.max(b.t - vh * .5, T)); }
   function fit() { var b = bounds(), h = H - top - 10; S = Math.max(W < 860 ? h / (b.b - b.t) : 0, Math.min(W / (b.r - b.l), h / (b.b - b.t))); L = (b.l + b.r) / 2 - W / S / 2; if (W < 860) L = R.trunk - W / S / 2; T = b.t - (top + 6) / S; ask(); }
   function start() { // first view: the whole crown, and the roots begin below it
-    top = bar.offsetHeight; var tall = W < 700 && H > W, soil = Math.max(84, H * .115), free = H - top - 8 - soil, k = Math.round(Math.max(.58, Math.min(1.15, free / 905)) * 25) / 25, b; if (C.x0 !== R.trunk || C.tall !== tall || !tall && C.k0 !== k) C.layout({ x0: R.trunk, portrait: tall, k: k, tall: Math.max(1.1, Math.min(2.1, free / (W - 20) * 1.18)) }); b = C.box();
+    top = bar.offsetHeight; var tall = W < 700 && H > W, soil = Math.max(84, H * .115), free = H - top - 8 - soil, k = Math.floor(Math.max(.52, Math.min(1.16, (free - 132) / 752, (free - 99) / 798)) * 50) / 50, b;        // the crown gets higher when the names need more units
+    if (C.x0 !== R.trunk || C.tall !== tall || !tall && C.k0 !== k) C.layout({ x0: R.trunk, portrait: tall, k: k, tall: Math.max(1.1, Math.min(2.1, free / (W - 20) * 1.18)) }); b = C.box();
     S = Math.min((W - 20) / (b.r - b.l), free / -b.t); first = S * C.K; L = (b.l + b.r) / 2 - W / S / 2; T = -Math.min(H - soil, top + 8 - b.t * S + Math.max(0, H - soil - top - 8 + b.t * S) * .3) / S; ask();
   }
   function zoom(f, x, y) { touch(); var n = Math.min(7, Math.max(.16, S * f)); L += x / S - x / n; T += y / S - y / n; S = n; clamp(); ask(); }
