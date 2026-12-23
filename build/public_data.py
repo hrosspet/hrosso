@@ -15,9 +15,6 @@ sys.path.insert(0, GRAPH)
 import build_graph as bg
 THIS_YEAR = 2026
 OPEN_BEFORE = THIS_YEAR - 100
-# The graph joins records of one person from several sources by name and family. These pairs have the same name but are two people:
-# mother and daughter-in-law, each called by her husband's surname.
-APART = [("L2_MARIE_MACHACKOVA", "LS_MARIE_MALIKOVA"), ("MR_LUDMILA_STRIBRSKA", "MS_LUDMILA_PRIBILOVA"), ("SB_KATERINA_MACHACKOVA_SR", "SC_KATERINA_PANUSKOVA")]
 
 def year_in(s, span=12):
     """The year of a date as the graph writes it, also of "about 27. března 1728", "18. července 1723 (probable)" or "about 1640-1648".
@@ -28,6 +25,9 @@ def year_in(s, span=12):
     if not ys or max(ys) - min(ys) > span: return None
     return round((min(ys) + max(ys)) / 2)
 def rough(s): return bool(re.search(r"about|asi|kolem|okolo|cca|circa|before|after|probabl| or |\d{4}\s*[-–]\s*\d{4}", s or "", re.I))
+def from_register(note):
+    """True when the note of a date names a church register: the word itself, or a volume with a page or picture number."""
+    return bool(re.search(r"\bregisters?\b|\bmatrik|/d/\d+|\b\d{4,5}/\d+|\b(births|baptisms|vol\.|film|0\d)\b.*\b(p\.|image) ?\d+", note or "", re.I)) and not re.search(r"census|\btrees?\b|\bage\b|\b(no|not)\b", note or "", re.I)
 
 def load():
     d = json.load(open(os.path.join(GRAPH, "rodina.json"), encoding="utf-8"))
@@ -37,7 +37,6 @@ def load():
 
 def build():
     P, R = load()
-    R = R + [dict(type="different_person", a=a, b=b) for a, b in APART if a in P and b in P]
     cid, cl = bg.cluster_people(P, R)
     par = bg.relation_maps(R, cid)[0]
     root = cid[PRIVATE["root"]]
@@ -57,12 +56,12 @@ def build():
         for k in ks:
             for m in cl[c]:
                 for e in P[m].get("events", {}).get(k, []) or []: yield e
-    def year(c, *ks, span=12):          # the first date with a year; a written date is better than one worked out from an age ("about 1816")
-        ds = [(rough(e["date"]), year_in(e["date"], span)) for e in evs(c, *ks) if e.get("date")]
-        return next((y for r, y in ds if y and not r), None) or next((y for r, y in ds if y), None)
+    def year(c, *ks, span=12, register=True):          # best a date read in a church register, then any written date, then one worked out from an age ("about 1816"); the first of its kind
+        ds = [(2 if rough(e["date"]) else 0 if register and from_register(e.get("note")) else 1, year_in(e["date"], span)) for e in evs(c, *ks) if e.get("date")]
+        return min((d for d in ds if d[1]), key=lambda d: d[0], default=(0, None))[1]
     B = {c: year(c, "birth", "christening", "baptism") for c in dep}
     D = {c: year(c, "death", "burial", span=0) for c in dep}
-    M = {c: year(c, "marriage") for c in dep}
+    M = {c: year(c, "marriage", register=False) for c in dep}          # somebody can marry twice: the first one counts
     sexes = {c: next((P[m].get("sex") for m in cl[c] if P[m].get("sex")), None) for c in dep}
     est = {}
     def estimate(c):          # children first: an ancestor can be reached by two lines of different length

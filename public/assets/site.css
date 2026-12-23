@@ -90,7 +90,7 @@ a:hover{text-decoration-thickness:2px}
 .ctl button,.btn{font:700 17px/1.2 var(--text);background:var(--ink);color:var(--air);border:0;border-radius:4px;padding:13px 20px;cursor:pointer;text-decoration:none;display:inline-block}
 .ctl button:hover,.btn:hover{background:var(--leaf)}
 .ctl input{width:100%;accent-color:var(--leaf);height:32px}
-.realm output{font:700 clamp(23px,2.6vw,34px)/1.2 var(--display);display:block;min-height:2.5em}
+.realm output{font:700 clamp(23px,2.6vw,34px)/1.2 var(--display);display:block;text-wrap:balance;min-height:2.5em}
 .fine{font-size:15px;opacity:.85;margin-top:18px}
 
 /* sources, contact */
