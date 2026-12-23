@@ -117,22 +117,22 @@ def main():
         os.makedirs(f"{PUB}/{base}", exist_ok=True)
         open(f"{PUB}/{base}index.html", "w").write(shell(t, lang, body, t["title"], f(t["desc"]), base + "index.html"))
         # the full tree
-        ui2 = dict(about=t["p_about"], born=t["p_born"], est=t["p_est"], died=t["p_died"], village=t["p_village"], trade=t["p_trade"], parents=t["p_parents"], child=t["p_child"], noparents=t["p_noparents"], private=t["p_private"], unproven=t["p_unproven"], unproven2=t["p_unproven2"], husband=t["p_husband"], nomaiden=t["p_nomaiden"], close=t["close"], noresult=t["noresult"], trades={k: v[0 if en else 2] for k, v in C.TRADES.items()})
+        ui2 = dict(about=t["p_about"], born=t["p_born"], est=t["p_est"], died=t["p_died"], village=t["p_village"], trade=t["p_trade"], parents=t["p_parents"], child=t["p_child"], noparents=t["p_noparents"], private=t["p_private"], unproven=t["p_unproven"], unproven2=t["p_unproven2"], husband=t["p_husband"], nomaiden=t["p_nomaiden"], partner=t["p_partner"], children=t["p_children"], town=t["p_town"], dead=t["p_dead"], nee=t["p_nee"], siblings=t["p_siblings"], above=t["p_above"], close=t["close"], noresult=t["noresult"], trades={k: v[0 if en else 2] for k, v in C.TRADES.items()})
         tales = {key[s[0]]: [s[2], s[3]] if en else [s[4], s[5]] for s in st}
         body = f'''<canvas id="map" tabindex="0" aria-label="{E(t["tree_help"])}"></canvas><h1 class="sr">{E(t["tree_title"])}</h1>
 <div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><form class="find" role="search"><label class="sr" for="q">{E(t["search"])}</label><input id="q" type="search" autocomplete="off" placeholder="{E(t["search"])}"><ul id="hits" hidden></ul></form><a href="roots3d.html">{E(C.T3[lang]["nav"])}</a><a class="names-l" href="{namespage}">{E(t["nav_names"])}</a></div>
 <p class="helpline">{E(t["tree_help"])}</p><div class="zoom"><button type="button" id="zout" aria-label="{E(t["zout"])}">−</button><button type="button" id="zin" aria-label="{E(t["zin"])}">+</button><button type="button" id="fit">{E(t["fit"])}</button></div><aside class="card" id="card" hidden aria-live="polite"></aside>
-<script>window.UI={json_(ui2)};window.TALES={json_(tales)}</script><script src="{up}assets/family.js"></script><script src="{up}assets/roots.js"></script><script src="{up}assets/tree.js"></script>'''
+<script>window.UI={json_(ui2)};window.TALES={json_(tales)}</script><script src="{up}assets/family.js"></script><script src="{up}assets/living.js"></script><script src="{up}assets/roots.js"></script><script src="{up}assets/tree.js"></script>'''
         open(f"{PUB}/{base}tree.html", "w").write(shell(t, lang, body, t["tree_title"] + ": Hroššo", f(t["desc"]), base + "tree.html", cls="full"))
         # the same roots in three dimensions
         t3 = C.T3[lang]; ui3 = ui2 | dict(hud=t["hud"], hud1=t["hud1"], turn=t3["turn"], stop=t3["stop"])
         body = f'''<canvas id="gl"></canvas><canvas id="over" tabindex="0" aria-label="{E(t3["help"])}"></canvas><h1 class="sr">{E(t3["title"])}</h1>
-<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><span class="intro3">{E(t3["intro"])}</span><a class="names-l" href="{treepage}">{E(t["nav_tree"])}</a><a href="{"cs/" if en else "../"}roots3d.html" hreflang="{t["other"]}">{E(t["other_name"])}</a></div>
+<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><span class="intro3">{E(t3["intro"])}</span><a class="names-l" href="{treepage}">{E(t["flat"])}</a><a href="{"cs/" if en else "../"}roots3d.html" hreflang="{t["other"]}">{E(t["other_name"])}</a></div>
 <p id="no3d" class="note3" hidden>{E(t3["no3d"])} <a href="{treepage}">{E(t["nav_tree"])}</a></p>
 <div class="left3"><p class="help3"><span class="m">{E(t3["help"])}</span><span class="t">{E(t3["help_touch"])}</span></p><button type="button" id="prev">{E(t3["prev"])}</button><button type="button" id="next" class="main">{E(t3["next"])}</button></div>
 <div class="hud3"><b></b><span></span><label><span class="sr">{E(t3["year"])}</span><input type="range" id="yr" min="{first}" max="{GROUND}" value="{GROUND}"></label></div>
 <div class="zoom z3"><button type="button" id="turn"></button><button type="button" id="side">{E(t3["side"])}</button><button type="button" id="above">{E(t3["above"])}</button><button type="button" id="zout" aria-label="{E(t["zout"])}">−</button><button type="button" id="zin" aria-label="{E(t["zin"])}">+</button></div><aside class="card" id="card" hidden aria-live="polite"></aside>
-<script>window.UI={json_(ui3)};window.TALES={json_(tales)};window.TOUR={json_([key[s[0]] for s in st])}</script><script src="{up}assets/family.js"></script><script src="{up}assets/map.js"></script><script src="{up}assets/roots3d.js"></script>'''
+<script>window.UI={json_(ui3)};window.TALES={json_(tales)};window.TOUR={json_([key[s[0]] for s in st])}</script><script src="{up}assets/family.js"></script><script src="{up}assets/living.js"></script><script src="{up}assets/map.js"></script><script src="{up}assets/roots3d.js"></script>'''
         open(f"{PUB}/{base}roots3d.html", "w").write(shell(t, lang, body, t3["title"] + ": Hroššo", t3["intro"], base + "roots3d.html", cls="full"))
         rows = ""
         for s in sorted(surn, key=lambda s: (not s, C.sortkey(s))):
