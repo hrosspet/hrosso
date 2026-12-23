@@ -40,7 +40,7 @@ First time only:
 
 GitHub's instructions: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
 
-An address such as `rod@hrosso.com` is free at Namecheap: Advanced DNS, Mail Settings, Email Forwarding; then Domain, Redirect Email, Add Forwarder.
+The contact address `contact@hrosso.com` is forwarded by Namecheap for free: Advanced DNS, Mail Settings, Email Forwarding; then Domain, Redirect Email, Add Forwarder.
 
 ## When the tree grows
 
