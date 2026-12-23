@@ -33,4 +33,5 @@ The family graph the scripts read is not in this repository, because it holds da
 | `build/check_privacy.py` | Searches every published file for names of living people |
 | `build/geocode.py` | Looks up village positions in OpenStreetMap |
 | `build/shots.sh` | Takes screenshots for checking |
-| `public/assets/roots.js` | Draws the roots |
+| `public/assets/roots.js` | Draws the flat roots |
+| `public/assets/roots3d.js` | Draws the roots in 3D (branch `roots-3d`): the map is the real one, down is time |

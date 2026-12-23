@@ -168,6 +168,10 @@ T = {
 FEM = {"Falladová": "Fallada", "Hovorková": "Hovorka", "Konopásková": "Konopásek", "Konvalinková": "Konvalinka", "Mikutová": "Mikuta", "Pletková": "Pletka", "Plichtová": "Plichta",
        "Suchánková": "Suchánek", "Makalová": "Makalová"}
 GUESSED = set()
+T3 = {
+"en": dict(nav="In 3D", title="The roots in 3D", help="Drag to turn, scroll to dig, click a root to see who it is.", help_touch="Swipe sideways to turn, up to dig. Two fingers tilt and zoom.", intro="Every root goes down at the village where the person was born, and as deep as the year.", side="From the side", above="From above", turn="Turn slowly", stop="Stop turning", next="Next story", prev="Previous story", year="Year", no3d="This browser cannot show 3D graphics. The flat tree has the same people."),
+"cs": dict(nav="Ve 3D", title="Kořeny ve 3D", help="Tažením otáčíte, kolečkem kopete, kliknutím na kořen zjistíte, kdo to je.", help_touch="Tahem do strany otáčíte, nahoru kopete. Dvěma prsty nakláníte a přibližujete.", intro="Každý kořen jde pod zem ve vsi, kde se ten člověk narodil, a sahá tak hluboko, jak dávno to bylo.", side="Z boku", above="Shora", turn="Pomalu otáčet", stop="Zastavit otáčení", next="Další příběh", prev="Předchozí příběh", year="Rok", no3d="Tento prohlížeč neumí 3D grafiku. Plochý strom ukazuje stejné lidi."),
+}
 def norm_surname(s, masc=()):
     """One heading per surname: feminine forms go under the masculine one."""
     s = s.strip()
