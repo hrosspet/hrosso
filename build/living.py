@@ -2,13 +2,14 @@
 """People above the ground line -> ../public/assets/living.js   (called by build_site.py)
 
 living.json is a list made by hand; nobody gets in from the graph by themselves. Published: name, maiden name,
-sex, generation, parents, partner, town, and that somebody is no longer living. Never a date, never an address.
+sex, generation, parents, partner and town; for people no longer living the years of birth and death instead of
+the town. Never a date of somebody living, never an address.
 Neither living.json nor living.js is in git: the published copy lives only on the branch gh-pages, which always
 has a single commit (publish.sh), so a person who asks to be taken off does not stay in the history.
 """
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, "living.json"); OUT = os.path.join(HERE, "..", "public", "assets", "living.js")
-FIELDS = set("n born s gen parents partner town dead roots".split())
+FIELDS = set("n born s gen parents partner town dead b d roots".split())
 
 def people():
     if not os.path.exists(SRC): return [], {}
@@ -23,7 +24,7 @@ def build(ppl, G, xy):
         if p.get("born"): o["born"] = p["born"]
         o["parents"] = [at[q] for q in p.get("parents", []) if q in at]
         if p.get("partner") in at: o["partner"] = at[p["partner"]]
-        if p.get("dead"): o["dead"] = 1
+        if p.get("dead"): o["dead"] = 1; o.update({k: p[k] for k in "bd" if p.get(k)})          # years only for people who are no longer living
         elif p.get("city"): o["town"] = p["city"]; used.add(p["city"])
         c = next((key[k] for k in p["graph"] if k in key), None)          # parents who are below the ground line
         o["roots"] = sorted({root[k] for q in G["par"].get(c, []) for k in G["cl"][q] if k in root})
