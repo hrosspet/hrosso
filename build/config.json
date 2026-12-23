@@ -2,6 +2,6 @@
  "url": "https://hrosso.com",
  "build_year": 2026,
  "contact_email": "contact@hrosso.com",
- "search_engines": true,
+ "search_engines": false,
  "tree_seed": 11
 }
