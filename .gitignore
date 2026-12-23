@@ -1,0 +1,7 @@
+# family data: never in git
+build/private.json
+build/private_words.txt
+# generated or local
+build/og.html
+__pycache__/
+.DS_Store
