@@ -15,6 +15,19 @@ sys.path.insert(0, GRAPH)
 import build_graph as bg
 THIS_YEAR = 2026
 OPEN_BEFORE = THIS_YEAR - 100
+# The graph joins records of one person from several sources by name and family. These pairs have the same name but are two people:
+# mother and daughter-in-law, each called by her husband's surname.
+APART = [("L2_MARIE_MACHACKOVA", "LS_MARIE_MALIKOVA"), ("MR_LUDMILA_STRIBRSKA", "MS_LUDMILA_PRIBILOVA"), ("SB_KATERINA_MACHACKOVA_SR", "SC_KATERINA_PANUSKOVA")]
+
+def year_in(s, span=12):
+    """The year of a date as the graph writes it, also of "about 27. března 1728", "18. července 1723 (probable)" or "about 1640-1648".
+    An open limit ("before 1791", "between 1731 and 1737") is not a year and gives None."""
+    y = bg.year_of(s)
+    if y or not s or re.search(r"\b(before|after|between|před|po)\b", s.split(",")[0], re.I): return y
+    ys = [int(a) for a in re.findall(r"\b1[4-9]\d\d\b|\b20\d\d\b", s)]
+    if not ys or max(ys) - min(ys) > span: return None
+    return round((min(ys) + max(ys)) / 2)
+def rough(s): return bool(re.search(r"about|asi|kolem|okolo|cca|circa|before|after|probabl| or |\d{4}\s*[-–]\s*\d{4}", s or "", re.I))
 
 def load():
     d = json.load(open(os.path.join(GRAPH, "rodina.json"), encoding="utf-8"))
@@ -24,6 +37,7 @@ def load():
 
 def build():
     P, R = load()
+    R = R + [dict(type="different_person", a=a, b=b) for a, b in APART if a in P and b in P]
     cid, cl = bg.cluster_people(P, R)
     par = bg.relation_maps(R, cid)[0]
     root = cid[PRIVATE["root"]]
@@ -43,28 +57,30 @@ def build():
         for k in ks:
             for m in cl[c]:
                 for e in P[m].get("events", {}).get(k, []) or []: yield e
-    def year(c, *ks):
-        for e in evs(c, *ks):
-            y = bg.year_of(e.get("date") or "")
-            if y: return y
+    def year(c, *ks, span=12):          # the first date with a year; a written date is better than one worked out from an age ("about 1816")
+        ds = [(rough(e["date"]), year_in(e["date"], span)) for e in evs(c, *ks) if e.get("date")]
+        return next((y for r, y in ds if y and not r), None) or next((y for r, y in ds if y), None)
     B = {c: year(c, "birth", "christening", "baptism") for c in dep}
-    D = {c: year(c, "death", "burial") for c in dep}
+    D = {c: year(c, "death", "burial", span=0) for c in dep}
     M = {c: year(c, "marriage") for c in dep}
     sexes = {c: next((P[m].get("sex") for m in cl[c] if P[m].get("sex")), None) for c in dep}
     est = {}
-    for c in sorted(dep, key=lambda c: dep[c]):          # children first
-        if B[c]: est[c] = B[c]; continue
+    def estimate(c):          # children first: an ancestor can be reached by two lines of different length
+        if c in est: return est[c]
         g = []
-        kb = [est[k] for k in kids[c] if k in est]
+        kb = [y for y in (estimate(k) for k in kids[c]) if y]
         if kb: g.append(min(kb) - (32 if sexes[c] == "M" else 28))
         if M[c]: g.append(M[c] - (27 if sexes[c] == "M" else 23))
-        est[c] = min(g) if g else None
+        est[c] = B[c] or (min(g) if g else None)
+        return est[c]
+    for c in dep: estimate(c)
     def public(c):
         if D[c] and D[c] > THIS_YEAR - 30: return False
         b = B[c] or est[c]
         return b is not None and b <= (OPEN_BEFORE if D[c] else THIS_YEAR - 110)
     pub = [c for c in dep if public(c)]
-    return dict(P=P, cl=cl, par=par, dep=dep, kids=kids, B=B, D=D, M=M, est=est, sexes=sexes, pub=pub, root=root, hyp=hyp, evs=evs, cid=cid)
+    guess = {c for c in dep if B[c] and not any(year_in(e["date"]) == B[c] and not rough(e["date"]) for e in evs(c, "birth", "christening", "baptism") if e.get("date"))}      # birth year only about right
+    return dict(guess=guess, P=P, cl=cl, par=par, dep=dep, kids=kids, B=B, D=D, M=M, est=est, sexes=sexes, pub=pub, root=root, hyp=hyp, evs=evs, cid=cid)
 
 if __name__ == "__main__":
     G = build(); P, cl = G["P"], G["cl"]

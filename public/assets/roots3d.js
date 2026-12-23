@@ -55,17 +55,19 @@
       return [(1 + e * (.1 - .36 * d + .1 * Math.cos(a - s / 37 + id) + .1 * Math.cos(2 * a + s / 29) + .13 * wob(s / 13, S + 5000))) * (1 + foot * Math.exp(-s / 24) * n[1] * n[1]), 1 + e * (.08 - .5 * d)];
     } };
   }
-  function thick(p) { return Math.pow(p.w, .5) * .42 * (p.L ? 1.9 : 1) + (p.L ? 1.1 : .34); }
+  var slim = Math.min(1, Math.sqrt(500 / P.length));      // a bigger tree gets thinner roots, the name line keeps its size
+  function thick(p) { return Math.pow(p.w, .5) * .42 * (p.L ? 1.9 : slim) + (p.L ? 1.1 : .34); }
   function tint(p) { return function (q) { return p.L ? mix3(BARK, PEAR, Math.max(0, Math.min(1, -q[1] / 26 + .15))) : mix3(BARK, ROOT, Math.max(0, Math.min(1, -q[1] / 130))); }; }
   var lines = []; // a few points of every root, for finding the root under the pointer
-  function root(i, a, b, ra, rb, top) {
-    var p = P[i], big = rb > 2 && !p.q, h = Math.hypot(b[0] - a[0], b[2] - a[2]), len = Math.abs(b[1] - a[1]) + h, n = Math.max(7, Math.min(26, Math.round(len / 7))) * (big ? 2 : 1), ph = rnd(i) * 6.28, ph2 = rnd(i + 300) * 6.28, amp = Math.min(3.4, len * .035), fr = 5 + rnd(i + 900) * 5, pts = [];
+  function root(i, a, b, ra, rb, top, open) { // open: this link is not proven
+    var p = P[i], big = rb > 2 && !open, h = Math.hypot(b[0] - a[0], b[2] - a[2]), len = Math.abs(b[1] - a[1]) + h, n = Math.max(7, Math.min(26, Math.round(len / (p.w > 3 ? 7 : 9)))) * (big ? 2 : 1), ph = rnd(i) * 6.28, ph2 = rnd(i + 300) * 6.28, amp = Math.min(3.4, len * .035), fr = 5 + rnd(i + 900) * 5, pts = [];
     for (var s = 0; s <= n; s++) {
       var t = s / n, e = Math.min(1, t / .72), k = e * e * (3 - 2 * e), q = Math.sin(t * Math.PI);
       pts.push([a[0] + (b[0] - a[0]) * k + q * amp * Math.sin(t * fr + ph), a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * k + q * amp * Math.sin(t * fr * .8 + ph2)]);
     }
-    var col = tint(p), sides = p.w > 25 || p.L ? 9 : 6, r = Math.max(.6, rb), skin = big ? gnarl(i, Math.min(.75, rb * .2), (rnd(i + 70) < .5 ? -1 : 1) * .022, 0) : null; if (big) skin.a = skin.z = 1;
-    if (p.q) for (s = 0; s + 1 < pts.length; s += 2) tube([0, .07, .22, .78, .93, 1].map(function (t) { return mix3(pts[s], pts[s + 1], t); }), function (t) { return r * [.25, .72, 1, 1, .72, .25][Math.round(t * 5)]; }, col, i, Math.max(7, sides));
+    var col = tint(p), sides = p.w > 25 || p.L ? 9 : p.w > 3 ? 6 : 5, r = Math.max(.6, rb), skin = big ? gnarl(i, Math.min(.75, rb * .2), (rnd(i + 70) < .5 ? -1 : 1) * .022, 0) : null; if (big) skin.a = skin.z = 1;
+    var cut = r > 1.3 ? [[0, .07, .22, .78, .93, 1], [.25, .72, 1, 1, .72, .25], 7] : [[0, .12, .88, 1], [.3, 1, 1, .3], 5];      // a dash with rounded ends
+    if (open) for (s = 0; s + 1 < pts.length; s += 2) tube(cut[0].map(function (t) { return mix3(pts[s], pts[s + 1], t); }), function (t) { return r * cut[1][Math.round(t * (cut[1].length - 1))]; }, col, i, cut[2]);
     else tube(pts, function (t) { return ra + (rb - ra) * t + (big ? (top - ra) * (1 - ease(0, .3, t)) : 0); }, col, i, big ? 15 : sides, skin);
     lines.push([i, pts]);
   }
@@ -97,7 +99,7 @@
   tops.forEach(first);
   // where two thick roots meet at a person, a round knot closes the gap between their ends
   P.forEach(function (p, i) { var r = thick(p) * .96; if (r < 2 || p.q || !parents[i].length) return; tube([-1, -.92, -.7, -.38, 0, .38, .7, .92, 1].map(function (v) { return [pos[i][0], pos[i][1] - v * r, pos[i][2]]; }), function (t) { return [.02, .39, .71, .92, 1, .92, .71, .39, .02][Math.round(t * 8)] * r; }, tint(p), i, 14, { k: .4, tw: function () { return 0; }, m: function () { return [1, 1]; } }); });
-  P.forEach(function (p, i) { p.c.forEach(function (c) { root(i, pos[c], pos[i], Math.min(thick(P[c]), thick(p) * 1.12), thick(p), thick(P[c])); }); });
+  P.forEach(function (p, i) { p.c.forEach(function (c) { root(i, pos[c], pos[i], Math.min(thick(P[c]), thick(p) * 1.12), thick(p), thick(P[c]), p.q || !!p.qc && p.qc.indexOf(c) >= 0); }); });
   P.forEach(function (p, i) { if (parents[i].length) return; var l = 9 + rnd(i) * 13, e = [pos[i][0] + (rnd(i + 3) - .5) * 9, pos[i][1] - l, pos[i][2] + (rnd(i + 4) - .5) * 9], m = [(pos[i][0] + e[0]) / 2 + (rnd(i + 5) - .5) * 3, pos[i][1] - l * .55, (pos[i][2] + e[2]) / 2]; tube([pos[i], m, e], function (t) { return thick(p) * (1 - t) + .06; }, function () { return p.L ? PEAR : ROOT; }, i, 5); });
 
   // ---- the pear tree
@@ -144,18 +146,18 @@
   var FOG = "float f=smoothstep(uDist*.92,uDist*1.75,length(vP-uCam))*.72;";
   var pBg = prog("attribute vec2 a;void main(){gl_Position=vec4(a,.9999,1.);}", "void main(){gl_FragColor=vec4(bg(gl_FragCoord.xy),1.);}");
   var pMesh = prog("attribute vec3 aP,aN,aC;attribute vec4 aB;attribute float aH;uniform mat4 uVP;varying vec3 vP,vN,vC;varying vec4 vB;varying float vH;void main(){vP=aP;vN=aN;vC=aC;vB=aB;vH=aH;gl_Position=uVP*vec4(aP,1.);}",
-    "uniform vec3 uL;uniform float uAny;varying vec3 vP,vN,vC;varying vec4 vB;varying float vH;" +
+    "uniform vec3 uL;uniform float uAny,uThru;varying vec3 vP,vN,vC;varying vec4 vB;varying float vH;" +
     "float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}" +
     "float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+o.yxx),f.x),mix(h3(i+o.xyx),h3(i+o.yyx),f.x),f.y),mix(mix(h3(i+o.xxy),h3(i+o.yxy),f.x),mix(h3(i+o.xyy),h3(i+o.yyy),f.x),f.y),f.z);}" +
-    "void main(){if(vP.y<uFront)discard;vec3 n=normalize(vN);float l=.56+.5*max(dot(n,uL),0.)+.12*n.y;vec3 c=vC*l;" +
+    "void main(){if(vP.y<uFront||uThru<1.&&vP.y>-6.)discard;vec3 n=normalize(vN);float l=.56+.5*max(dot(n,uL),0.)+.12*n.y;vec3 c=vC*l;" +
     // bark: long streaks that follow the twist of the root; they fade out where they would be finer than a pixel
-    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uAny>.5&&vH>-.5){if(vH>.5){c=mix(vC*l,vec3(1.,.985,.92),.78);f*=.25;}else{float h=smoothstep(-40.,4.,vP.y),d=mix(.68,.52,h);c=mix(c,bgd(gl_FragCoord.xy,3.),d);f=max(f-d,0.)/(1.-d)*(1.-.85*h);}}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),1.);}");
+    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uAny>.5&&vH>-.5){if(vH>.5){c=mix(vC*l,vec3(1.,.985,.92),.78);f*=.25;}else{float h=smoothstep(-40.,4.,vP.y),d=mix(.68,.52,h);c=mix(c,bgd(gl_FragCoord.xy,3.),d);f=max(f-d,0.)/(1.-d)*(1.-.85*h);}}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),uThru);}");
   var pFlat = prog("attribute vec3 aP;uniform mat4 uVP;uniform float uY;varying vec3 vP;void main(){vP=vec3(aP.x,aP.y+uY,aP.z);gl_Position=uVP*vec4(vP,1.);}", "uniform vec4 uC;varying vec3 vP;void main(){float f=smoothstep(uDist*.9,uDist*2.2,length(vP-uCam));gl_FragColor=vec4(uC.rgb,uC.a*(1.-f*.8));}");
   var pDot = prog("attribute vec3 aP,aC;attribute float aS,aH;uniform mat4 uVP;uniform float uPx;varying vec3 vC,vP;varying float vH;void main(){vP=aP;vC=aC;vH=aH;gl_Position=uVP*vec4(aP,1.);gl_PointSize=max(2.5,aS*uPx/gl_Position.w)*(1.+aH*.5);}",
     "uniform float uAny;varying vec3 vC,vP;varying float vH;void main(){if(vP.y<uFront)discard;vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;" + FOG + "if(uAny>.5)f=vH>.5?0.:max(f,.6);vec3 c=vH>.5?vec3(1.,.985,.92):vC*(1.12-.32*r);gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),1.-smoothstep(.75,1.,r));}");
   function buf(d, t) { var b = gl.createBuffer(); gl.bindBuffer(t || gl.ARRAY_BUFFER, b); gl.bufferData(t || gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; }
   function attr(p, n, b, s) { var l = p.a(n); if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 0, 0); }
-  var bV = buf(new Float32Array(V)), bN = buf(new Float32Array(N)), bC = buf(new Float32Array(C)), bB = buf(new Float32Array(B)), bI = buf(new Uint32Array(F), gl.ELEMENT_ARRAY_BUFFER), hiA = new Float32Array(n0), bH = buf(hiA), bQ = buf(new Float32Array([-1, -1, 3, -1, -1, 3]));
+  var bV = buf(new Float32Array(V)), bN = buf(new Float32Array(N)), bC = buf(new Float32Array(C)), bB = buf(new Float32Array(B)), bI = buf(new Uint32Array(F), gl.ELEMENT_ARRAY_BUFFER), hiA = new Float32Array(n0), bH = buf(hiA), bLit = gl.createBuffer(), nLit = 0, bQ = buf(new Float32Array([-1, -1, 3, -1, -1, 3]));
   var land = [], edge = []; M.tris.forEach(function (t) { land.push(t[0] - AX, 0, t[1] - AZ); }); M.rings.forEach(function (r) { r.forEach(function (a, i) { var b = r[(i + 1) % r.length]; edge.push(a[0] - AX, 0, a[1] - AZ, b[0] - AX, 0, b[1] - AZ); }); });
   var bLand = buf(new Float32Array(land)), bEdge = buf(new Float32Array(edge));
   var dp = [], dc = [], ds = []; P.forEach(function (p, i) { dp.push.apply(dp, pos[i]); dc.push.apply(dc, p.L ? PEAR : [.97, .93, .82]); ds.push(p.L ? 9 : thick(p) * 2 + 2.1); });
@@ -175,9 +177,12 @@
   function year() { return Math.max(D.first, Math.min(D.ground, Math.round(D.ground + Math.min(0, cam.y) / K))); }
   function draw() {
     setCam(); gl.viewport(0, 0, W * dpr, H * dpr); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); common(pBg); attr(pBg, "a", bQ, 2); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); common(pMesh); var ly = cam.yaw + .75, L = norm([Math.sin(ly) * .75, .72, Math.cos(ly) * .75]); gl.uniform3f(pMesh.u("uL"), L[0], L[1], L[2]);
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); common(pMesh); var ly = cam.yaw + .75, L = norm([Math.sin(ly) * .75, .72, Math.cos(ly) * .75]); gl.uniform3f(pMesh.u("uL"), L[0], L[1], L[2]); gl.uniform1f(pMesh.u("uThru"), 1);
     attr(pMesh, "aP", bV, 3); attr(pMesh, "aN", bN, 3); attr(pMesh, "aC", bC, 3); attr(pMesh, "aB", bB, 4); attr(pMesh, "aH", bH, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.drawElements(gl.TRIANGLES, F.length, gl.UNSIGNED_INT, 0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); common(pDot); gl.uniform1f(pDot.u("uPx"), H * dpr / 2 / Math.tan(FOV / 2)); attr(pDot, "aP", bDP, 3); attr(pDot, "aC", bDC, 3); attr(pDot, "aS", bDS, 1); attr(pDot, "aH", bDH, 1); gl.drawArrays(gl.POINTS, 0, P.length);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    // under the ground the chosen line shines through the roots in front of it
+    if (nLit) { gl.uniform1f(pMesh.u("uThru"), .55); gl.depthFunc(gl.GREATER); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bLit); gl.drawElements(gl.TRIANGLES, nLit, gl.UNSIGNED_INT, 0); gl.depthFunc(gl.LESS); }
+    common(pDot); gl.uniform1f(pDot.u("uPx"), H * dpr / 2 / Math.tan(FOV / 2)); attr(pDot, "aP", bDP, 3); attr(pDot, "aC", bDC, 3); attr(pDot, "aS", bDS, 1); attr(pDot, "aH", bDH, 1); gl.drawArrays(gl.POINTS, 0, P.length);
     common(pFlat); var up = Math.max(0, Math.min(1, (cam.pitch - .3) / .7)), near = Math.max(0, 1 - Math.max(0, -cam.y - 40) / 160); function flat(b, mode, n, y, c) { attr(pFlat, "aP", b, 3); gl.uniform1f(pFlat.u("uY"), y); gl.uniform4f(pFlat.u("uC"), c[0], c[1], c[2], c[3]); gl.drawArrays(mode, 0, n); }
     flat(bLand, gl.TRIANGLES, land.length / 3, 0, [.29, .47, .24, (.08 + .5 * up) * (.25 + .75 * near)]); flat(bEdge, gl.LINES, edge.length / 3, 0, [.75, .86, .62, .8]);
     [1800, 1700, 1600].forEach(function (y) { if (front < Y(y)) flat(bEdge, gl.LINES, edge.length / 3, Y(y), [.95, .91, .82, .2]); });
@@ -195,12 +200,13 @@
     order.forEach(function (i) { if (P[i].L && !path) person(i, 1); });
     var alive = {}, n = 0; P.forEach(function (p, i) { if (p.y <= y && (p.d || p.y + 62) >= y) { n++; if (vil[i]) alive[vil[i]] = (alive[vil[i]] || 0) + 1; } });
     if (cam.pitch > .38 || cam.dist < 620) Object.keys(alive).sort(function (a, b) { return alive[b] - alive[a]; }).forEach(function (v) { var m = D.places[v], q = proj([m[0] - AX, cam.y < -8 ? cam.y : 0, m[1] - AZ]); if (q) { put(v, q[0], q[1], 13, false, "#CFE3B8", .95, true); } });
-    if (!path && cam.pitch < .9) order.forEach(function (i) { var d = Math.hypot(pos[i][0] - eye[0], pos[i][1] - eye[1], pos[i][2] - eye[2]); if (!P[i].L && d < cam.dist * .99 && P[i].w > cam.dist / 95 && Math.abs(pos[i][1] - cam.y) < cam.dist * .4) person(i, .9); });
+    if (!path && cam.pitch < .9) order.forEach(function (i) { var d = Math.hypot(pos[i][0] - eye[0], pos[i][1] - eye[1], pos[i][2] - eye[2]); if (!P[i].L && d < cam.dist * .99 && P[i].w > cam.dist / 95 / slim / slim && Math.abs(pos[i][1] - cam.y) < cam.dist * .4) person(i, .9); });
     [1900, 1800, 1700, 1600].forEach(function (c) { var q = proj([Math.cos(cam.yaw) * -cam.dist * .36 + cam.x, Y(c), Math.sin(cam.yaw) * cam.dist * .36 + cam.z]); if (q && front < Y(c) && cam.pitch < .5) { g2.globalAlpha = .6; g2.font = '700 15px "Latin Modern",serif'; g2.fillStyle = "#F6EEDA"; g2.fillText(c, Math.max(14, q[0]), q[1]); g2.globalAlpha = 1; } });
     hud.querySelector("b").textContent = y; hud.querySelector("span").textContent = (n === 1 ? U.hud1 : U.hud.replace("{n}", n)); if (document.activeElement !== slider || !sliding) slider.value = y;
   }
   function up(i) { var s = {}, q = [i]; while (q.length) { var a = q.pop(); if (s[a]) continue; s[a] = 1; P[a].c.forEach(function (c) { q.push(c); }); } return s; }
-  function light() { var i = sel != null ? sel : hover, s = i == null ? {} : up(i), k; for (k = 0; k < n0; k++) hiA[k] = I[k] < 0 ? -1 : s[I[k]] ? 1 : 0; for (k = 0; k < P.length; k++) hiD[k] = s[k] ? 1 : 0; gl.bindBuffer(gl.ARRAY_BUFFER, bH); gl.bufferData(gl.ARRAY_BUFFER, hiA, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bDH); gl.bufferData(gl.ARRAY_BUFFER, hiD, gl.DYNAMIC_DRAW); }
+  function light() { var i = sel != null ? sel : hover, s = i == null ? {} : up(i), k; for (k = 0; k < n0; k++) hiA[k] = I[k] < 0 ? -1 : s[I[k]] ? 1 : 0; for (k = 0; k < P.length; k++) hiD[k] = s[k] ? 1 : 0; gl.bindBuffer(gl.ARRAY_BUFFER, bH); gl.bufferData(gl.ARRAY_BUFFER, hiA, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bDH); gl.bufferData(gl.ARRAY_BUFFER, hiD, gl.DYNAMIC_DRAW);
+    var lit = []; if (i != null) for (k = 0; k < F.length; k += 3) if (hiA[F[k]] > .5) lit.push(F[k], F[k + 1], F[k + 2]); nLit = lit.length; if (nLit) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bLit); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(lit), gl.DYNAMIC_DRAW); } }
 
   // ---- movement
   function lim() { goal.pitch = Math.max(-.1, Math.min(1.45, goal.pitch)); goal.dist = Math.max(170, Math.min(1700, goal.dist)); goal.y = Math.max(FARTHEST, Math.min(110, goal.y)); }
@@ -226,7 +232,7 @@
   ov.addEventListener("wheel", function (e) { e.preventDefault(); if (e.ctrlKey || e.metaKey) goal.dist *= Math.exp(e.deltaY * .01); else { goal.y -= e.deltaY * goal.dist / H * .55; goal.yaw += e.deltaX * .003; } lim(); wake(); }, { passive: false });
   ov.addEventListener("keydown", function (e) { var m = { ArrowLeft: ["yaw", -.14], ArrowRight: ["yaw", .14], ArrowUp: ["y", 40], ArrowDown: ["y", -40], "+": ["dist", -90], "=": ["dist", -90], "-": ["dist", 90], PageUp: ["pitch", .12], PageDown: ["pitch", -.12] }[e.key]; if (m) { turn(false); goal[m[0]] += m[1]; lim(); wake(); e.preventDefault(); } });
   function near(a, b) { while (b - a > Math.PI) b -= 2 * Math.PI; while (b - a < -Math.PI) b += 2 * Math.PI; return b; }
-  function fly(i) { var p = pos[i], sh = W > 860 ? .1 : 0; turn(false); goal.yaw = near(cam.yaw, Math.atan2(p[0], p[2]) - .35 + sh); goal.pitch = .2; goal.dist = W > 860 ? 520 : 640; goal.x = p[0] * .6; goal.z = p[2] * .6; goal.y = p[1] + 26 - (W > 860 ? 0 : 60); lim(); wake(); }
+  function fly(i) { var p = pos[i], sh = W > 860 ? .1 : 0; turn(false); goal.yaw = near(cam.yaw, Math.atan2(p[0], p[2]) - .35 + sh); goal.pitch = .2; goal.dist = W > 860 ? 520 : 640; goal.x = p[0] * .6; goal.z = p[2] * .6; goal.y = p[1] + 26 - (W > 860 ? 0 : 95); lim(); wake(); }
   function free() { goal.x = goal.z = 0; }
   document.getElementById("side").onclick = function () { free(); goal.pitch = .08; goal.dist = 900; wake(); }; document.getElementById("above").onclick = function () { free(); goal.pitch = 1.35; goal.yaw = near(cam.yaw, 0); goal.y = Math.min(goal.y, 0); goal.dist = 1150; turn(false); wake(); };
   document.getElementById("zin").onclick = function () { goal.dist *= .72; lim(); wake(); }; document.getElementById("zout").onclick = function () { goal.dist *= 1.38; lim(); wake(); }; turnB.onclick = function () { turn(!turning); };

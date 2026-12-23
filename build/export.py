@@ -7,40 +7,44 @@ PLACES = json.load(open(os.path.join(HERE, "places.json"), encoding="utf-8"))
 
 # people the graph keeps only as rejected or duplicate alternatives
 SKIP = {"AA-ANASTAZIE-DOUBRAVOVA", "FS976947578"}
-CHLUM = [(("SB_", "FS_", "FB_"), "Chlum u Svatého Jana"), (("HT_",), "Chlum u Štědré")]      # three villages called Chlum; the plain name is the one near Rakovník
+CHLUM = [(("SB_", "FS_", "FB_"), "Chlum u Svatého Jana"), (("HT_", "HU_", "PF_", "FJ_"), "Chlum u Štědré")]      # three villages called Chlum; the plain name is the one near Rakovník
 UNPROVEN = {"MH232", "RB_HAVEL", "MU_MATEJ_1611", "MU_SALOMENA"}      # links that rest on trees or inference only
 OVER = {"MH17": dict(birth_surname="Krajícová"), "MH232": dict(est=1750, nobirth=True)}
 
 def place(s):
     if not s: return None
     t = s.replace("č.", "No.")
-    R = [("Štědrá parish|Stiedra|Štědrá", None), ("Schl(ö|o)ssl|Schlössles|[Zz]ámecký mlýn|Castle Mill|Prohoř", "Prohoř"), ("Rabas|Buček|Spálený", "Buček"), ("Burnt Mill", "Líté"),
+    R = [("Štědrá parish|Stiedra|Štědrá", None), ("Schl(ö|o)ss(el|l)|Schlössles|[Zz]ámecký mlýn|Castle Mill|Prohoř", "Prohoř"), ("Správka|near Chříč", "Lhota u Chříče"), ("Rabas|Buček|Spálený", "Buček"), ("Burnt Mill", "Líté"),
          ("Mozol", "Lomany"), ("Pobuda|Řemešín", "Řemešín"), ("Neuhof|Nový Dvůr", "Nový Dvůr"), ("Wabrinhof|Vavřín", "Vavřín"), ("Dorn|Lohof|Luhov", "Luhov"), ("Zwaindorf", "Mostky"),
          ("Hodina|Hodyně", "Hodyně"), ("Kis-J", "Malé Jacovce"), ("Dovor|Ujfalu", "Veľké Dvorany"), ("Lazy|Láz|Laz\\)", "Lazy pod Makytou"), ("Vidrn|Vydrn", "Vidrná"), ("Kolárovic", "Kolárovice"),
-         ("Kumerau|Komárov", "Komárov"), ("Häusles", "Häusles"), ("Sohors|Žár", "Žár"), ("Sonnberg|Wolfersdorf|Žumberk", "Žumberk"), ("Prague|Praha|Podskal", "Praha"), ("Týnec", "Mariánský Týnec"),
-         ("Pořešín", "Pořešín"), ("Lednice", "Lednice"), ("Lhota", "Lhota"), ("St Wenceslas", "Plasy"), ("Kuzmic", "Kuzmice"), ("Bedzany", "Veľké Bedzany"), ("Bytča", "Bytča"), ("Skoky", "Skoky")]
+         ("Kumerau|Komárov", "Komárov"), ("Häusles", "Häusles"), ("Žďár.*Plánice", "Žďár u Plánice"), ("Sohorz|Žďár", "Žďár u Kaplice"), ("Sohors|Žár", "Žár"), ("Sonnberg|Wolfersdorf|Žumberk", "Žumberk"), ("Prague|Praha|Podskal", "Praha"), ("Týnec", "Mariánský Týnec"),
+         ("Pořešín", "Pořešín"), ("Lednice", "Lednice"), ("Vrbová Lhota", "Vrbová Lhota"), ("Lhota", "Písková Lhota"), ("St Wenceslas", "Plasy"), ("Kuzmic", "Kuzmice"), ("Bedzany", "Veľké Bedzany"), ("Bytča", "Bytča"), ("Skoky", "Skoky"),
+         ("Vtelno", "Jizerní Vtelno"), ("Krnsko$", "Krnsko"), ("Stránov", "Stránov"), ("Praßles", "Zbraslav u Štědré"), ("^Rataje", "Rataje nad Sázavou"), ("^Chum ", "Chlum"), ("Horkách", "Horky nad Jizerou"),
+         ("for Hvozd", "Hvozd"), ("Lomnička", "Lomnička"), ("farm, Obora", "Obora"), ("farm, Bílov", "Bílov"), ("^parish Kvášňovice", "Kvášňovice"), ("^Urmince", "Urmince"), ("^Pašovice", "Pašovice"), ("^Čičenice", "Číčenice"), ("^Panoší Újezd", "Panoší Újezd"), ("^Říčany", "Říčany")]
     if re.match(r"Chlum", t) and "Štědrá" in t: return "Chlum u Štědré"
     if re.match(r"Hvozd No\. 21|Hvozd.*Manětín", t): return "Hvozd u Manětína"
     if "parish; born at" in t: t = t.split("born at")[1]
     for rx, n in R:
         if n and re.search(rx, t): return n
-    b = re.sub(r"\s+No\..*|,.*|\s*\(.*|\?$", "", t).strip()
+    b = re.sub(r"\s+No\..*|,.*|\s*\(.*|\?$|\s+\d+(/\d+)?$", "", t).strip()      # house numbers, church names and remarks
     if b in PLACES: return b
     if b.startswith("Štědrá"): return "Štědrá"
     if "Štědrá" in t: return "Štědrá"
     return None
 
-TR = [("miller|master of the mill|mlyn[aá]ř", "miller"), ("smith|farrier", "smith"), ("shepherd|herdsman", "shepherd"), ("headman|reeve|rychtář|mayor|magistrate|Richter", "headman"), ("baker|pekař", "baker"),
-      ("steward|granar", "steward"), ("tinsmith", "smith"), ("carpenter", "carpenter"), ("wheelwright", "wheelwright"), ("cooper", "cooper"), ("weaver", "weaver"), ("tailor", "tailor"), ("shoemaker", "shoemaker"),
+TR = [("miller|master of the mill|mlyn[aá]ř", "miller"), ("tinsmith", "tinsmith"), ("(?<!tin)smith|farrier", "smith"), ("shepherd|herdsman", "shepherd"), ("headman|reeve|rychtář|village mayor|village judge|judge of|judex|magistrate|Richter", "headman"), ("baker|pekař", "baker"),
+      ("steward|granar", "steward"), ("carpenter", "carpenter"), ("wheelwright", "wheelwright"), ("cooper", "cooper"), ("weaver", "weaver"), ("tailor", "tailor"), ("shoemaker", "shoemaker"),
       ("mason|bricklayer", "mason"), ("brickmaker", "brickmaker"), ("innkeeper|beer", "innkeeper"), ("railway", "railwayman"), ("soldier|dragoon", "soldier"), ("gardener", "gardener"), ("burgher|councillor", "burgher"),
-      ("farmer|hospodář|rolník|sedlák|peasant", "farmer"), ("cottager", "cottager"), ("labour|servant|lodger|Tag", "labourer"), ("factory|machine|fitter", "fitter")]
+      ("farmer\\b(?!s)|hospodář|rolník|sedlák|peasant", "farmer"), ("cottager|smallholder|baráčník", "cottager"), ("labour|servant|lodger|\\bTag", "labourer"),
+      ("butcher", "butcher"), ("forester", "forester"), ("schoolmaster", "schoolmaster"), ("glazier", "glazier"), ("factory|machine|fitter", "fitter")]
 def trades(c, P, cl):
     out = []
     for k in cl[c]:
         for f, v in (P[k].get("other_fields") or {}).items():
-            if not f.startswith("Occupation"): continue
+            if not f.lower().startswith("occupation"): continue
+            v = v.replace("headman's wife ('Richterin", "").replace("headman's wife", "").replace("Richterin", "")
             for rx, t in TR:
-                if re.search(rx, v, re.I) and not (t == "miller" and "mill worker" in v) and t not in out: out.append(t)
+                if re.search(rx, v, re.I) and not (t == "miller" and "mill worker" in v) and not (t == "shepherd" and "probably steward" in v) and t not in out: out.append(t)
     return out
 
 def clean(s):
@@ -58,30 +62,37 @@ def export():
             o = OVER.get(k, {})
             if "est" in o: G["est"][c] = o["est"]
             if o.get("nobirth"): G["B"][c] = None
+    for c in pub:          # two proven mothers or fathers: two people of the same name were joined in the graph
+        for sex in "MF":
+            two = [p for p in par[c] if G["sexes"][p] == sex and (c, p) not in G["hyp"]]
+            if len(two) > 1: print("  TWO PARENTS OF ONE SEX:", sorted(cl[c]), [sorted(cl[p])[0] for p in two])
     size = {}
     def sz(c, seen=()):
         if c not in size: size[c] = 1 + sum(sz(p) for p in par[c])
         return size[c]
     # ---- horizontal order: father's side | child | mother's side, so that every child stands between its parents.
     # The name line is the taproot in the middle; the other great branches are placed left and right of it.
-    root = G["root"]; order = []; placed = set()
+    # An ancestor reached by two lines hangs under one child only (a proven link goes first); the other link is drawn as a side root.
+    root = G["root"]; order = []
+    kids = {c: sorted(set(k for k in kids[c] if k in dep and k not in skip), key=lambda k: ((k, c) in G["hyp"], dep[k], sorted(cl[k])[0])) for c in dep}
     def walk(c, flip=False):
-        ps = sorted(par[c], key=lambda p: G["sexes"][p] != "M")
+        ps = sorted((p for p in par[c] if kids[p][0] == c), key=lambda p: (G["sexes"][p] != "M", sorted(cl[p])[0]))
         if flip: ps.reverse()
-        left, right = (ps + [None, None])[:2]
-        if left and left not in placed: walk(left, flip)
-        if c not in placed: placed.add(c); order.append(c)
-        if right and right not in placed: walk(right, flip)
+        half = (len(ps) + 1) // 2          # more than two when there are two candidates for one parent
+        for p in ps[:half]: walk(p, flip)
+        order.append(c)
+        for p in ps[half:]: walk(p, flip)
     for k in pd.PRIVATE["branches_left_to_right"]: walk(next(c for c in dep if k in cl[c]))
     order = [c for c in order if c in pubs]
     idx = {c: i for i, c in enumerate(order)}
     # x: every person without public parents gets one slot; others stand at the middle of their parents
     slot = 0; x = {}
     for c in order:
-        if not [p for p in par[c] if p in pubs and idx.get(p) is not None]: x[c] = slot; slot += 1
-    for c in sorted(pub, key=lambda c: -dep[c]):
-        ps = [x[p] for p in par[c] if p in x]
-        if c not in x: x[c] = sum(ps) / len(ps) if ps else 0
+        if not [p for p in par[c] if p in idx and kids[p][0] == c]: x[c] = slot; slot += 1
+    def mid(c):
+        if c not in x: ps = [mid(p) for p in sorted(par[c]) if p in idx and kids[p][0] == c]; x[c] = sum(ps) / len(ps)
+        return x[c]
+    for c in pub: mid(c)
     lo, hi = min(x.values()), max(x.values())
     ids = {c: i for i, c in enumerate(sorted(pub, key=lambda c: (dep[c], x[c], G["sexes"][c] or "", sorted(cl[c])[0])))}
     people = []
@@ -101,7 +112,7 @@ def export():
                 if q == "Chlum": q = next((n for pre, n in CHLUM if any(k.startswith(pre) for k in ks)), q)
                 if q and q in PLACES and PLACES[q]: where.setdefault(kind, q)
         pl = where.get("b") or where.get("r") or where.get("m") or where.get("d")
-        approx = any(re.search(r"about|asi|kolem|circa|before|after", e.get("date") or "", re.I) for e in list(G["evs"](c, "birth", "christening"))[:1])
+        approx = c in G["guess"]
         name = name.replace("Mutínsk", "Mutinsk").replace("Joannis ", "Joannes "); sur = sur.replace("Mutínsk", "Mutinsk")
         rec = dict(i=hashlib.sha1(ks[0].encode()).hexdigest()[:6], n=name, s=G["sexes"][c], y=G["est"][c], x=round((x[c] - lo) / (hi - lo), 4), g=dep[c], w=size.get(c) or sz(c))
         if G["B"][c]: rec["b"] = G["B"][c]
@@ -117,16 +128,17 @@ def export():
         if t: rec["t"] = t
         cs = [k for k in kids[c] if k in pubs]
         rec["c"] = [ids[k] for k in cs]
-        if any((k, c) in G["hyp"] for k in kids[c]) or set(ks) & UNPROVEN: rec["q"] = 1
+        weak = [k for k in kids[c] if (k, c) in G["hyp"]]
+        if (weak and len(weak) == len(kids[c])) or set(ks) & UNPROVEN: rec["q"] = 1      # no proven link to anybody
+        elif weak: rec["qc"] = [ids[k] for k in weak if k in ids]      # proven through one child, not through these
         rec["_k"] = ks
         people.append(rec)
     # the proven part: everything on the path below an unproven link is unproven too
-    for r in people:
-        i = r; 
-        while True:
-            if i.get("q"): r["u"] = 1; break
-            if not i["c"]: break
-            i = people[i["c"][0]]
+    def unproven(i):
+        r = people[i]
+        return bool(r.get("q") or (r["c"] and all(k in r.get("qc", []) or unproven(k) for k in r["c"])))
+    for i, r in enumerate(people):
+        if unproven(i): r["u"] = 1
     # name line
     i = next(r for r in people if pd.PRIVATE["name_line_starts_at"] in r["_k"])
     while i:

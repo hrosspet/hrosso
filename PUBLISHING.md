@@ -6,7 +6,7 @@ Nothing has been published. The finished site is the folder `public/`. Open `pub
 
 | | Content | Why |
 |---|---|---|
-| **Public** (`public/`) | Direct ancestors born 100+ years ago who died 30+ years ago (with no death date: born 110+ years ago). Name, years, village, trade, parents, 20 stories, the map, the surname list. | The same limits Czech law uses for opening registers. Distant cousins can find you by surname. |
+| **Public** (`public/`) | Direct ancestors born 100+ years ago who died 30+ years ago (with no death date: born 110+ years ago). Name, years, village, trade, parents, 26 stories, the map, the surname list. | The same limits Czech law uses for opening registers. Distant cousins can find you by surname. |
 | **Family only** (not built yet) | Everybody else: living people, photos, the audiobook, picture books, addresses, scans, notes, the full graphs. | They concern living people, or the archives' copies aren't ours to publish. |
 | **Never online** | Causes of recent deaths, property papers, and anything a relative asks to keep private. | |
 
