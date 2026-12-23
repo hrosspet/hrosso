@@ -146,6 +146,7 @@
   function wid(n) { return NP + NA + n; }
   function kidsOf(k) { return A.map(function (_, c) { return c; }).filter(function (c) { return A[c].parents.indexOf(k) >= 0; }); }
   A.forEach(function (p, k) { p.roots.forEach(function (r) { (kidsUp[r] = kidsUp[r] || []).push(k); }); });
+  if (NA) [].forEach.call(document.querySelectorAll(".liv"), function (e) { e.hidden = false; }); // the words that are only true with people in the tree
   if (NA) (function () {
     var TOWN = window.LIVING.towns, houses = [], home = [], towns = {}, crown = [], stop = [], lost = [], turnOf = function (a, b) { return Math.atan2(Math.sin(a - b), Math.cos(a - b)); };
     function mean(l) { var x = 0, z = 0; l.forEach(function (a) { x += Math.cos(a); z += Math.sin(a); }); return Math.atan2(z, x); }
@@ -237,7 +238,7 @@
         h.m.forEach(function (k, j) { var b = an + .6 + j * 6.28319 / m, x = c[0] + Math.cos(b) * q, z = c[2] + Math.sin(b) * q; hang(k, nh, [c[0] + Math.cos(b) * q * .3, c[1] + 6, c[2] + Math.sin(b) * q * .3], x, c[1] - 5 - (j % 2) * 5, z); reachR = Math.max(reachR, Math.hypot(x, z)); });
         tube([[c[0], c[1] + 2, c[2]], [(c[0] * 2 + t.x) / 3, c[1] * .62, (c[2] * 2 + t.z) / 3], [(c[0] + t.x * 3) / 4, c[1] * .25, (c[2] + t.z * 3) / 4], [t.x, .8, t.z]], function () { return .36; }, function () { return STEM; }, -1, 4);
       });
-      tube([[t.x, -.6, t.z], [t.x, .9, t.z], [t.x, 1.6, t.z]], function (v) { return [3.8, 3.4, .2][Math.round(v * 2)]; }, function () { return PEAR; }, -1, 16); marks.push({ n: t.n, p: [t.x, 1, t.z] });
+      tube([[t.x, -.6, t.z], [t.x, .9, t.z], [t.x, 1.6, t.z]], function (v) { return [3.8, 3.4, .2][Math.round(v * 2)]; }, function () { return PEAR; }, -1, 16); marks.push({ n: t.n, p: [t.x, 1, t.z], who: t.h.map(function (h) { return h.m.filter(function (k) { return !A[k].dead; }).sort(function (a, b) { return A[b].gen - A[a].gen; }); }) });
     }
     limbs.forEach(function (f, i) { var c = Math.cos(f.a), s = Math.sin(f.a); reachOut(f, { p: [c * 2, f.from, s * 2], d: norm([c, .75, s]) }, onTrunk(f.from), 0, f.from, 20000 + i * 5000); });
     bare.forEach(function (b) { b.d.forEach(function (k, i) { var a = b.a + (b.d.length > 1 ? (i ? -.5 : .5) : 0), r = trunk(b.y, 1); bud(k, [Math.cos(a) * (r - 1) + trunk(b.y, 2), b.y - i * 3, Math.sin(a) * (r - 1)], [Math.cos(a), .15, Math.sin(a)], 2.8, wid(onTrunk(b.y))); }); });
@@ -269,7 +270,7 @@
     "float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+o.yxx),f.x),mix(h3(i+o.xyx),h3(i+o.yyx),f.x),f.y),mix(mix(h3(i+o.xxy),h3(i+o.yxy),f.x),mix(h3(i+o.xyy),h3(i+o.yyy),f.x),f.y),f.z);}" +
     "void main(){if(vP.y<uFront||uThru<1.&&(vH>1.5?vH>2.2:vP.y>-6.))discard;vec3 n=normalize(vN);float l=.56+.5*max(dot(n,uL),0.)+.12*n.y;vec3 c=vC*l;" +
     // bark: long streaks that follow the twist of the root; they fade out where they would be finer than a pixel
-    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uAny>.5&&vH>-.5){if(vH>1.5){c=mix(c,vec3(1.,.62,.08)*(.72+.4*l),clamp(3.-vH,0.,1.)*.86);}else if(vH>.5){c=mix(vC*l,vec3(1.,.985,.92),.78);f*=.25;}else{float h=smoothstep(-40.,4.,vP.y),d=mix(.68,.52,h);c=mix(c,bgd(gl_FragCoord.xy,3.),d);f=max(f-d,0.)/(1.-d)*(1.-.85*h);}}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),uThru);}");
+    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uAny>.5&&vH>-.5){if(vH>1.5){c=mix(c,vec3(1.,.62,.08)*(.72+.4*l),clamp(3.-vH,0.,1.)*.86);}else if(vH>.5){c=mix(vC*l,mix(vec3(1.,.985,.92),vec3(1.,.62,.08)*(.72+.4*l),vH>1.1?smoothstep(-50.,-4.,vP.y):0.),.78);f*=.25;}else{float h=smoothstep(-40.,4.,vP.y),d=mix(.68,.52,h);c=mix(c,bgd(gl_FragCoord.xy,3.),d);f=max(f-d,0.)/(1.-d)*(1.-.85*h);}}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),uThru);}");
   var pFlat = prog("attribute vec3 aP;uniform mat4 uVP;uniform float uY;varying vec3 vP;void main(){vP=vec3(aP.x,aP.y+uY,aP.z);gl_Position=uVP*vec4(vP,1.);}", "uniform vec4 uC;varying vec3 vP;void main(){float f=smoothstep(uDist*.9,uDist*2.2,length(vP-uCam));gl_FragColor=vec4(uC.rgb,uC.a*(1.-f*.8));}");
   var pDot = prog("attribute vec3 aP,aC;attribute float aS,aH;uniform mat4 uVP;uniform float uPx;varying vec3 vC,vP;varying float vH;void main(){vP=aP;vC=aC;vH=aH;gl_Position=uVP*vec4(aP,1.);gl_PointSize=max(2.5,aS*uPx/gl_Position.w)*(1.+max(aH,0.)*.5);}",
     "uniform float uAny;varying vec3 vC,vP;varying float vH;void main(){if(vP.y<uFront)discard;vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;" + FOG + "if(uAny>.5&&vH>-.5)f=vH>.5?0.:max(f,.6);vec3 c=vH>.5?vec3(1.,.985,.92):vC*(1.12-.32*r);gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),1.-smoothstep(.75,1.,r));}");
@@ -320,38 +321,80 @@
     var alive = {}, n = 0; P.forEach(function (p, i) { if (p.y <= y && (p.d || p.y + 62) >= y) { n++; if (vil[i]) alive[vil[i]] = (alive[vil[i]] || 0) + 1; } });
     if ((cam.pitch > .38 || cam.dist < 620) && !(hi >= NP)) Object.keys(alive).filter(function (v) { return !marks.some(function (m) { return m.n === v; }); }).sort(function (a, b) { return alive[b] - alive[a]; }).forEach(function (v) { var m = D.places[v], q = proj([m[0] - AX, cam.y < -8 ? cam.y : 0, m[1] - AZ]); if (q) { put(v, q[0], q[1], 13, false, "#CFE3B8", .95, true); } });
     if (!path && cam.pitch < .9) order.forEach(function (i) { var d = Math.hypot(pos[i][0] - eye[0], pos[i][1] - eye[1], pos[i][2] - eye[2]); if (!P[i].L && d < cam.dist * .99 && P[i].w > cam.dist / 95 / slim / slim && Math.abs(pos[i][1] - cam.y) < cam.dist * .4) person(i, .9); });
-    [1900, 1800, 1700, 1600].forEach(function (c) { var q = proj([Math.cos(cam.yaw) * -cam.dist * .36 + cam.x, Y(c), Math.sin(cam.yaw) * cam.dist * .36 + cam.z]); if (q && front < Y(c) && cam.pitch < .5) { g2.globalAlpha = .6; g2.font = '700 15px "Latin Modern",serif'; g2.fillStyle = "#F6EEDA"; g2.fillText(c, Math.max(14, q[0]), q[1]); g2.globalAlpha = 1; } });
+    [1900, 1800, 1700, 1600].forEach(function (c) { var q = proj([Math.cos(cam.yaw) * -cam.dist * .36 + cam.x, Y(c), Math.sin(cam.yaw) * cam.dist * .36 + cam.z]); if (q && front < Y(c) && cam.pitch < .5 && !rows.some(function (r) { return q[0] + 36 > r[0] && Math.max(14, q[0]) < r[2] && q[1] + 8 > r[1] && q[1] - 8 < r[3]; })) { g2.globalAlpha = .6; g2.font = '700 15px "Latin Modern",serif'; g2.fillStyle = "#F6EEDA"; g2.fillText(c, Math.max(14, q[0]), q[1]); g2.globalAlpha = 1; } });
     hud.querySelector("b").textContent = y; hud.querySelector("span").textContent = (n === 1 ? U.hud1 : U.hud.replace("{n}", n)); if (document.activeElement !== slider || !sliding) slider.value = y;
   }
   // names above the ground: the chosen ones first, then the towns, then near before far. A name that does not fit beside its pear moves a little and gets a line; what does not fit at all is left out
-  var tags = [], slot = [], SLOTS = []; [0, 16, 32, 48, 64].forEach(function (v) { [0, 18, 40, 64].forEach(function (h) { [1, -1].forEach(function (d) { [1, -1].forEach(function (e) { if (v || e > 0) SLOTS.push([d, h, v * e, v * 1.3 + h]); }); }); }); }); SLOTS.sort(function (a, b) { return a[3] - b[3]; });
+  var tags = [], slot = [], SLOTS = []; [0, 16, 32, 48, 64, 84, 104].forEach(function (v) { [0, 18, 40, 64, 96].forEach(function (h) { [1, -1].forEach(function (d) { [1, -1].forEach(function (e) { if (v || e > 0) SLOTS.push([d, h, v * e, v * 1.3 + h]); }); }); }); }); SLOTS.sort(function (a, b) { return a[3] - b[3]; }); var SLOTD = SLOTS.filter(function (c) { return c[2] && c[3] < 66; }); // a dry leaf sits on a branch: its name goes above or below
+  var order2 = [], tryNext = null;
   function scale(w) { return H / 2 / Math.tan(FOV / 2) / w; }
   function behind(p) { // is the crown or the trunk between the eye and this point?
     var a = [(eye[0] - p[0]) / RX / .78, (eye[1] - p[1]) / RY / .86, (eye[2] - p[2]) / RX / .78], o = [p[0] / RX / .78, (p[1] - Hc) / RY / .86, p[2] / RX / .78], A2 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2], B2 = a[0] * o[0] + a[1] * o[1] + a[2] * o[2], C2 = o[0] * o[0] + o[1] * o[1] + o[2] * o[2] - 1, D2 = B2 * B2 - A2 * C2;
     return B2 < 0 && (C2 <= 0 || D2 > 0) || Math.hypot(p[0], p[2]) < 26 && p[1] < 60 && p[0] * eye[0] + p[2] * eye[2] < 0;
   }
   function upper(used, hi, path) {
-    tags = []; if (cam.y < -260) return; var Q = [], own = [], mine = {}, S = W < 861 ? 14 : 15, strings = [], far = cam.dist > 760 ? (W < 861 ? 34 : 56) : 150; if (hi >= NP) mine[hi - NP] = 1; if (point != null) mine[point] = 1;
+    tags = []; if (cam.y < -260) return; var Q = [], own = [], mine = {}, S = W < 861 ? 14 : 15, strings = [], far = path ? 12 : cam.pitch > .9 ? 240 : cam.dist > 760 ? 56 : 150; if (hi >= NP) mine[hi - NP] = 1; if (point != null) mine[point] = 1;
     A.forEach(function (p, k) { var v = pos[NP + k], q = proj(v), r; if (!q || q[0] < 0 || q[0] > W || q[1] < 56 || q[1] > H) return; r = scale(q[2]); Q.push({ k: k, x: q[0], y: q[1], w: q[2], r: r * (p.dead ? 4 : 6), hid: behind(v), on: mine[k] ? 2 : path && path[NP + k] ? 1 : 0 }); if (!p.dead) own.push([q[0] - r * 5, q[1] - r * 9, q[0] + r * 5, q[1] + r * 8, k]); });
     function clear(b, k) { return !(b[0] < 4 || b[2] > W - 4 || b[1] < 54 || b[3] > H - 4) && !used.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }) && !own.some(function (u) { return u[4] !== k && b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }); }
-    function ink(t, x, y, col, al) { g2.globalAlpha = al; g2.strokeStyle = "rgba(231,241,243,.9)"; g2.lineWidth = 4; g2.strokeText(t, x, y); g2.fillStyle = col; g2.fillText(t, x, y); g2.globalAlpha = 1; }
+    var night = cam.pitch > .9; // over the map the names are light
+    function ink(t, x, y, col, al) { if (night) col = { "#14301D": "#F6EEDA", "#6E5A3C": "#D3C19A", "#2E6B2B": "#F0D248" }[col]; g2.globalAlpha = al; g2.strokeStyle = night ? "rgba(24,30,18,.9)" : "rgba(231,241,243,.9)"; g2.lineWidth = 4; g2.strokeText(t, x, y); g2.fillStyle = col; g2.fillText(t, x, y); g2.globalAlpha = 1; }
     function line(o, c, b) { return [o.x + c[0] * o.r * .5, o.y, c[0] > 0 ? b[0] : b[2], o.y + c[2]]; }
     function side(l, x, y) { return (l[2] - l[0]) * (y - l[1]) - (l[3] - l[1]) * (x - l[0]); }
     function free2(l, k) { // a line between a pear and its name crosses no other line, name or pear
       if (strings.some(function (m) { return side(l, m[0], m[1]) * side(l, m[2], m[3]) < 0 && side(m, l[0], l[1]) * side(m, l[2], l[3]) < 0; })) return false;
       for (var t = .15; t < 1; t += .14) { var x = l[0] + (l[2] - l[0]) * t, y = l[1] + (l[3] - l[1]) * t; if (used.some(function (u) { return x > u[0] && x < u[2] && y > u[1] && y < u[3]; }) || own.some(function (u) { return u[4] !== k && x > u[0] && x < u[2] && y > u[1] && y < u[3]; })) return false; } return true;
     }
+    // from above every town gets a list of its people next to the tree, household by household, with one line to their pears
+    function lists() {
+      marks.forEach(function (m) { m.box = null; }); if (cam.pitch < .9) return; var z = W < 861 ? 12 : 14, lh = z + 3, mid = proj([0, Hc, 0]), dots = own.concat(marks.map(function (m) { var q = proj(m.p) || [-99, -99]; return [q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6, -1]; }));
+      function hit(b, l) { return l.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }); }
+      function cuts(l, b) { for (var t = 0; t < .96; t += .05) { var x = l[0] + (l[2] - l[0]) * t, y = l[1] + (l[3] - l[1]) * t; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return true; } return false; }
+      function crossing(l, m) { return side(l, m[0], m[1]) * side(l, m[2], m[3]) < 0 && side(m, l[0], l[1]) * side(m, l[2], l[3]) < 0; }
+      var L = marks.map(function (m) {
+        var o = { m: m, x: 0, y: 0, n: 0, h: z + 6, w: 0, q: [] }; g2.font = "700 " + (z + 2) + 'px "Clear Sans",sans-serif'; o.w = g2.measureText(m.n).width; g2.font = "700 " + z + 'px "Clear Sans",sans-serif';
+        m.who.forEach(function (h) { h.forEach(function (k) { o.w = Math.max(o.w, g2.measureText(A[k].n).width); o.h += lh; Q.forEach(function (p) { if (p.k === k) { o.x += p.x; o.y += p.y; o.n++; o.q.push(p); } }); }); o.h += 5; }); o.x /= o.n; o.y /= o.n; return o;
+      }).filter(function (o) { return o.n; });
+      function place(names) { // the towns in this order; the largest first where the order says nothing
+        var all = [], lead = [], got = [], no = []; function at(o) { var n = names.indexOf(o.m.n); return n < 0 ? 1e4 - o.h : n; }
+        L.slice().sort(function (a, b) { return at(a) - at(b); }).forEach(function (o) { var t = spot(o, all, lead); if (!t) { no.push(o.m.n); return; } all.push(t[0]); lead.push(t[1]); t.o = o; got.push(t); }); return { names: names, l: got, next: no.concat(got.map(function (t) { return t.o.m.n; })) };
+      }
+      function spot(o, all, lead) {
+        var best = null, low = 1e9, out = Math.atan2(o.y - mid[1], o.x - mid[0]);
+        function box(c) { var b = [c[0] - 5, c[1] - 4, c[0] + o.w + 5, c[1] + o.h], ax = Math.max(b[0], Math.min(b[2], o.x)), ay = Math.max(b[1], Math.min(b[3], o.y)); if (b[0] < 5 || b[2] > W - 5 || b[1] < 58 || b[3] > H - 6 || hit(b, used) || hit(b, dots) || hit(b, all)) return null; var l = [ax, ay, o.x, o.y]; if (all.some(function (u) { return cuts(l, u); }) || lead.some(function (u) { return crossing(l, u) || cuts(u, b); })) return null; return [b, l]; }
+        for (var r = 20; r < 420; r += 14) for (var j = 0; j < 28; j++) {
+          var a = out + j / 28 * 2 * Math.PI, cx = Math.cos(a), sy = Math.sin(a), c = [o.x + cx * (r + o.w / 2) - o.w / 2, o.y + sy * (r + o.h / 2) - o.h / 2], cost = r + 46 * (1 - Math.cos(a - out)) - (o.m.off && Math.hypot(c[0] - o.x - o.m.off[0], c[1] - o.y - o.m.off[1]) < 12 ? 40 : 0); if (cost >= low) continue; var t = box(c); if (t) { best = [t[0], t[1], c, cost]; low = cost; }
+        }
+        return best;
+      }
+      // the lists are set in the order that worked last time; when a town finds no room, it goes first in the next attempt
+      var got = place(order2); if (got.l.length < L.length) { var alt = place(tryNext || got.next); tryNext = alt.next; function people(g) { return g.l.reduce(function (n, t) { return n + t.o.n; }, 0); } if (people(alt) > people(got)) { got = alt; order2 = alt.names; } }
+      L.forEach(function (o) { o.m.off = null; }); got.l.forEach(function (best) { var o = best.o; o.c = best[2]; o.m.off = [o.c[0] - o.x, o.c[1] - o.y]; o.m.box = best;
+        g2.lineCap = "round"; [["rgba(32,25,20,.7)", 4], ["#CFE3B8", 1.5]].forEach(function (l) { g2.strokeStyle = l[0]; g2.lineWidth = l[1]; g2.beginPath(); g2.moveTo(best[1][0], best[1][1]); g2.lineTo(best[1][2], best[1][3]); g2.stroke(); });
+        o.right = best[1][0] < o.x - 4 && best[0][2] < o.x; g2.textAlign = o.right ? "right" : "left"; var x = o.right ? o.c[0] + o.w : o.c[0], y = o.c[1] + z * .6 + 2;
+        function say(t, size, bold, col, al) { g2.font = (bold ? "700 " : "400 ") + size + 'px "Clear Sans",sans-serif'; g2.globalAlpha = al; g2.strokeStyle = "rgba(24,30,18,.9)"; g2.lineWidth = 4; g2.strokeText(t, x, y); g2.fillStyle = col; g2.fillText(t, x, y); g2.globalAlpha = 1; }
+        say(o.m.n, z + 2, true, "#F0D248", 1); y += 3;
+        o.m.who.forEach(function (h) { h.forEach(function (k) { y += lh; var q = o.q.filter(function (p) { return p.k === k; })[0], on = q ? q.on : 0; if (q) q.said = true; say(A[k].n, z, on === 2, "#F6EEDA", path && !on ? .7 : 1); tags.push([[best[0][0], y - lh / 2, best[0][2], y + lh / 2], NP + k]); }); y += 5; }); g2.textAlign = "left";
+      });
+      got.l.forEach(function (b) { used.push(b[0]); });
+    }
     function name(o) {
-      var p = A[o.k], z = p.dead ? S - 2 : S, w, box, al = o.on || !path ? 1 : .62; g2.font = (o.on === 2 ? "700 " : "400 ") + z + 'px "Clear Sans",sans-serif'; var txt = [p.b || p.d ? p.n + "  " + (p.b || "") + "–" + (p.d || "") : "", p.n].filter(Boolean), say; // the years are the first thing to go when there is no room
+      var p = A[o.k], z = p.dead ? S - 2 : S, w, box, al = o.on || !path ? 1 : .75; g2.font = (o.on === 2 ? "700 " : "400 ") + z + 'px "Clear Sans",sans-serif'; var txt = [p.b || p.d ? p.n + "  " + (p.b || "") + "–" + (p.d || "") : "", p.n].filter(Boolean), say; // the years are the first thing to go when there is no room
       function fit(c) { var x = c[0] > 0 ? o.x + o.r + 4 + c[1] : o.x - o.r - 4 - c[1] - w, y = o.y + c[2], b = [x - 3, y - z * .6, x + w + 3, y + z * .6]; if (!clear(b, o.k) || c[3] > 12 && !free2(line(o, c, b), o.k)) return false; box = b; slot[o.k] = c; return true; }
-      if (!txt.some(function (x) { say = x; w = g2.measureText(x).width; return slot[o.k] && fit(slot[o.k]) || SLOTS.some(function (c) { return (o.on || c[3] <= far) && fit(c); }); })) { if (o.on < 2) return; slot[o.k] = null; var x0 = Math.max(6, Math.min(W - w - 6, o.x + o.r + 4)); box = [x0 - 3, o.y - z * .6, x0 + w + 3, o.y + z * .6]; }
+      if (!txt.some(function (x) { say = x; w = g2.measureText(x).width; return slot[o.k] && fit(slot[o.k]) || (p.dead ? SLOTD : SLOTS).some(function (c) { return (o.on || p.dead || c[3] <= far) && fit(c); }); })) { if (o.on < 2) return; slot[o.k] = null; var x0 = Math.max(6, Math.min(W - w - 6, o.x + o.r + 4)); box = [x0 - 3, o.y - z * .6, x0 + w + 3, o.y + z * .6]; }
       var c = slot[o.k]; used.push(box); tags.push([box, NP + o.k]);
-      if (c && c[3] > 12) { var n = line(o, c, box); strings.push(n); g2.globalAlpha = al * .8; g2.lineCap = "round"; [["rgba(231,241,243,.8)", 3], ["#4C6A50", 1.1]].forEach(function (l) { g2.strokeStyle = l[0]; g2.lineWidth = l[1]; g2.beginPath(); g2.moveTo(n[0], n[1]); g2.lineTo(n[2], n[3]); g2.stroke(); }); g2.globalAlpha = 1; }
+      if (c && c[3] > 12) { var n = line(o, c, box); strings.push(n); g2.globalAlpha = al * .8; g2.lineCap = "round"; (night ? [["rgba(32,25,20,.7)", 4], ["#CFE3B8", 1.2]] : [["rgba(231,241,243,.8)", 3], ["#4C6A50", 1.1]]).forEach(function (l) { g2.strokeStyle = l[0]; g2.lineWidth = l[1]; g2.beginPath(); g2.moveTo(n[0], n[1]); g2.lineTo(n[2], n[3]); g2.stroke(); }); g2.globalAlpha = 1; }
       ink(say, box[0] + 3, o.y + (c ? c[2] : 0), p.dead ? "#6E5A3C" : "#14301D", p.dead ? al * .92 : al);
     }
-    Q.sort(function (a, b) { return a.w - b.w; }); [2, 1].forEach(function (n) { Q.forEach(function (o) { if (o.on === n) name(o); }); });
-    marks.forEach(function (m) { var q = proj(m.p), z = S + 1, w; if (!q || q[1] > H || m.p[1] < cam.y - 400) return; g2.font = "700 " + z + 'px "Clear Sans",sans-serif'; w = g2.measureText(m.n).width; [[q[0] - w / 2, q[1] + 15], [q[0] + 10, q[1]], [q[0] - 10 - w, q[1]], [q[0] - w / 2, q[1] - 15], [q[0] - w / 2, q[1] + 32]].some(function (c) { var b = [c[0] - 4, c[1] - z * .62, c[0] + w + 4, c[1] + z * .62]; if (!clear(b, -1)) return false; used.push(b); ink(m.n, c[0], c[1], "#2E6B2B", 1); return true; }); });
-    Q.forEach(function (o) { if (!o.on && !o.hid) name(o); });
+    lists(); Q.sort(function (a, b) { return a.w - b.w; }); [2, 1].forEach(function (n) { Q.forEach(function (o) { if (o.on === n && !o.said) name(o); }); });
+    marks.forEach(function (m) { // a town always has its sign: beside its mark if it can, otherwise a little further away with a line, and at the worst over a pear
+      var q = proj(m.p), z = S + 1, w; if (!q || q[0] < 0 || q[0] > W || q[1] > H || m.p[1] < cam.y - 400) return; g2.font = "700 " + z + 'px "Clear Sans",sans-serif'; w = g2.measureText(m.n).width; var l = -w / 2;
+      var at = [[l, 15], [10, 0], [-10 - w, 0], [l, -15], [l, 32], [10, 20], [-10 - w, 20], [10, -20], [-10 - w, -20], [l, 50], [l, -34], [24, 40], [-24 - w, 40], [24, -40], [-24 - w, -40], [l, 70]];
+      if (m.box) return; if (cam.pitch < .5) at.length = 11; [0, 1].some(function (over) { return at.some(function (c) {
+        var x = q[0] + c[0], y = q[1] + c[1], b = [x - 4, y - z * .62, x + w + 4, y + z * .62]; if (over ? b[0] < 0 || b[2] > W || used.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; }) : !clear(b, -1)) return false;
+        if (Math.abs(c[1]) > 30) { g2.strokeStyle = "#8FBF7A"; g2.lineWidth = 1.4; g2.beginPath(); g2.moveTo(q[0], q[1]); g2.lineTo(Math.max(b[0], Math.min(b[2], q[0])), c[1] > 0 ? b[1] : b[3]); g2.stroke(); }
+        used.push(b); ink(m.n, x, y, "#2E6B2B", 1); return true; }); });
+    });
+    Q.forEach(function (o) { if (!o.on && !o.said && !o.hid && !(path && o.w > cam.dist)) name(o); });
   }
   function up(i) { var s = {}, q = [i]; while (q.length) { var a = q.pop(); if (s[a]) continue; s[a] = 1; P[a].c.forEach(function (c) { q.push(c); }); } return s; }
   // what lights up. An ancestor: the way up to the surface. Somebody above the ground: the way along the branches to their parents, grandparents and into the first roots; what lies below those roots stays as it is, everything else goes dark
@@ -360,7 +403,7 @@
     if (i < NP) { var u = up(i); (kidsUp[i] || []).forEach(function (c) { way(seat[c], -1, u); u[NP + c] = 2.3; }); return u; }
     var s = {}, q = [i - NP]; while (q.length) {
       var a = q.pop(); if (s[NP + a]) continue; s[NP + a] = NP + a === i ? 2 : 2.3; A[a].parents.forEach(function (b) { way(seat[a], seat[b], s); q.push(b); });
-      A[a].roots.forEach(function (r) { way(seat[a], -1, s); s[r] = 1; var l = parents[r].slice(); while (l.length) { var x = l.pop(); if (!s[x]) { s[x] = -1; l.push.apply(l, parents[x]); } } });
+      A[a].roots.forEach(function (r) { way(seat[a], -1, s); s[r] = 1.2; var l = parents[r].slice(); while (l.length) { var x = l.pop(); if (!s[x]) { s[x] = -1; l.push.apply(l, parents[x]); } } });
     } return s;
   }
   var lamp = {}; function light() {
@@ -402,10 +445,10 @@
   // the view that shows the whole tree: the crown under the bar, the branches between the left and the right edge, the first roots below
   function whole(yaw) {
     var t = Math.tan(FOV / 2), y = W > 860 ? 42 : 8, c = Math.cos(yaw), q = Math.sin(yaw), d = Math.max(900, (294 - y) / t / (1 - 190 / H)); if (W < 861) d = Math.max(NA ? 900 : 1250, (294 - y) / t / (1 - 230 / H));
-    for (var i = NP; i < NP + NA; i++) d = Math.max(d, pos[i][0] * q + pos[i][2] * c + (Math.abs(pos[i][0] * c - pos[i][2] * q) + 9) * H / t / (W - 16)); return { y: y, dist: d };
+    for (var i = NP; i < NP + NA; i++) d = Math.max(d, pos[i][0] * q + pos[i][2] * c + (Math.abs(pos[i][0] * c - pos[i][2] * q) + 9) * H / t / (W - 36)); return { y: y, dist: d };
   }
   var fitted = true; // until somebody zooms, the distance follows the turning tree
-  document.getElementById("side").onclick = function () { free(); var w = whole(goal.yaw); fitted = true; goal.pitch = .08; goal.dist = w.dist; goal.y = w.y; wake(); }; document.getElementById("above").onclick = function () { free(); fitted = false; goal.pitch = 1.35; goal.yaw = near(cam.yaw, 0); goal.y = NA ? 0 : Math.min(goal.y, 0); goal.dist = 1150; if (NA && W < 861) { var x = marks.map(function (m) { return m.p[0]; }).concat(0), z = marks.map(function (m) { return m.p[2]; }).concat(0), a = Math.min.apply(0, x), b = Math.max.apply(0, x); goal.x = (a + b) / 2; goal.z = (Math.min.apply(0, z) + Math.max.apply(0, z)) / 2; goal.dist = Math.max(1150, Math.min(1700, (b - a + 110) / 2 * H / W / Math.tan(FOV / 2))); } turn(false); wake(); };
+  document.getElementById("side").onclick = function () { free(); var w = whole(goal.yaw); fitted = true; goal.pitch = .08; goal.dist = w.dist; goal.y = w.y; wake(); }; document.getElementById("above").onclick = function () { free(); fitted = false; goal.pitch = 1.35; goal.yaw = near(cam.yaw, 0); goal.y = NA ? 0 : Math.min(goal.y, 0); goal.dist = 1150; if (NA && W < 861) { var x = marks.map(function (m) { return m.p[0]; }).concat(0), z = marks.map(function (m) { return m.p[2]; }).concat(0), a = Math.min.apply(0, x), b = Math.max.apply(0, x); goal.x = (a + b) / 2; goal.z = (Math.min.apply(0, z) + Math.max.apply(0, z)) / 2; goal.dist = Math.max(1150, Math.min(2200, (b - a + 110) * .62 * H / W / Math.tan(FOV / 2))); } turn(false); wake(); };
   document.getElementById("zin").onclick = function () { goal.dist *= .72; fitted = false; lim(); wake(); }; document.getElementById("zout").onclick = function () { goal.dist *= 1.38; fitted = false; lim(); wake(); }; turnB.onclick = function () { turn(!turning); };
   var sliding = false; slider.addEventListener("input", function () { sliding = true; goal.y = Y(+slider.value); lim(); wake(); }); slider.addEventListener("change", function () { sliding = false; });
 
