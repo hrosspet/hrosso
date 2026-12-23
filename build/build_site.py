@@ -124,6 +124,11 @@ def main():
         subprocess.run([ch, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", f"--user-data-dir={tempfile.mkdtemp()}", "--window-size=1200,630", "--virtual-time-budget=2000", f"--screenshot={PUB}/assets/og.png", "file://" + h.replace(" ", "%20")], capture_output=True)
     lic = os.path.join(HERE, "fonts_src", "LICENSES.txt")
     if os.path.exists(lic): shutil.copy(lic, f"{PUB}/fonts/LICENSES.txt")
+    import math
+    for r in ppl:       # long moves are either a good story or a mixed-up village name
+        for c in r["c"]:
+            a, b = r.get("p"), ppl[c].get("p")
+            if a and b and math.dist(xy[a], xy[b]) > 52: print(f"  long move: {r['n']} {r['y']} {a} -> {ppl[c]['n']} {ppl[c]['y']} {b}")
     print("surname forms guessed:", sorted(C.GUESSED))
     print(f"{n} people, {nn} surnames, {gmax} generations, {len(xy)} places, {unp} on unproven links, first {first}, {len(st)} stories; tree.js data {os.path.getsize(PUB + '/assets/family.js')//1024} kB")
 

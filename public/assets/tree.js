@@ -38,7 +38,7 @@
     if (p.p) a(U.village, el("dd", "", p.p)); if (p.t) a(U.trade, el("dd", "", p.t.map(function (k) { return U.trades[k] || k; }).join(", ")));
     d.appendChild(el("dt", "", U.parents)); if (parents[i].length) parents[i].forEach(function (k) { d.appendChild(link(k)); }); else d.appendChild(el("dd", "", U.noparents));
     d.appendChild(el("dt", "", U.child)); if (p.c.length) p.c.forEach(function (k) { d.appendChild(link(k)); }); else d.appendChild(el("dd", "", U.private));
-    card.appendChild(d); history.replaceState(null, "", "#" + i); if (move) go(i); else ask();
+    card.appendChild(d); history.replaceState(null, "", "#" + p.i); if (move) go(i); else ask();
   }
   function close() { sel = null; card.hidden = true; history.replaceState(null, "", location.pathname); ask(); cv.focus(); }
   // pointer: drag, pinch, click
@@ -66,6 +66,6 @@
     f.forEach(function (i) { var l = el("li"), b = el("button", "", P[i].n + ", " + span(P[i]) + (P[i].p ? ", " + P[i].p : "")); b.type = "button"; b.onclick = function () { list.hidden = true; q.value = ""; open(i, true); }; l.appendChild(b); list.appendChild(l); });
   });
   q.form.addEventListener("submit", function (e) { e.preventDefault(); var b = list.querySelector("button"); if (b) b.click(); });
-  addEventListener("resize", function () { size(); clamp(); }); function hash() { var i = parseInt(location.hash.slice(1), 10); if (P[i]) open(i, true); }
+  addEventListener("resize", function () { size(); clamp(); }); function hash() { var h = location.hash.slice(1), i = P.findIndex(function (p) { return p.i === h; }); if (i >= 0) open(i, true); }
   addEventListener("hashchange", hash); size(); fit(); if (location.hash) hash(); if (document.fonts) document.fonts.ready.then(ask);
 })();

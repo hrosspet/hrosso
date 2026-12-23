@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Public data + root layout -> ../public/data/family.json   (run by build_site.py)"""
-import collections, json, math, os, re, sys
+import collections, hashlib, json, math, os, re, sys
 import public_data as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLACES = json.load(open(os.path.join(HERE, "places.json"), encoding="utf-8"))
 
 # people the graph keeps only as rejected or duplicate alternatives
 SKIP = {"AA-ANASTAZIE-DOUBRAVOVA", "FS976947578"}
+CHLUM = [(("SB_", "FS_", "FB_"), "Chlum u Svatého Jana"), (("HT_",), "Chlum u Štědré")]      # three villages called Chlum; the plain name is the one near Rakovník
 UNPROVEN = {"MH232", "RB_HAVEL", "MU_MATEJ_1611", "MU_SALOMENA"}      # links that rest on trees or inference only
 OVER = {"MH17": dict(birth_surname="Krajícová"), "MH232": dict(est=1750, nobirth=True)}
 
@@ -97,11 +98,12 @@ def export():
             if kind == "b" and any(OVER.get(k, {}).get("nobirth") for k in ks): continue
             for e in G["evs"](c, *keys):
                 q = place(e.get("place"))
+                if q == "Chlum": q = next((n for pre, n in CHLUM if any(k.startswith(pre) for k in ks)), q)
                 if q and q in PLACES and PLACES[q]: where.setdefault(kind, q)
         pl = where.get("b") or where.get("r") or where.get("m") or where.get("d")
         approx = any(re.search(r"about|asi|kolem|circa|before|after", e.get("date") or "", re.I) for e in list(G["evs"](c, "birth", "christening"))[:1])
         name = name.replace("Mutínsk", "Mutinsk").replace("Joannis ", "Joannes "); sur = sur.replace("Mutínsk", "Mutinsk")
-        rec = dict(n=name, s=G["sexes"][c], y=G["est"][c], x=round((x[c] - lo) / (hi - lo), 4), g=dep[c], w=size.get(c) or sz(c))
+        rec = dict(i=hashlib.sha1(ks[0].encode()).hexdigest()[:6], n=name, s=G["sexes"][c], y=G["est"][c], x=round((x[c] - lo) / (hi - lo), 4), g=dep[c], w=size.get(c) or sz(c))
         if G["B"][c]: rec["b"] = G["B"][c]
         if approx: rec["ba"] = 1
         if G["D"][c]: rec["d"] = G["D"][c]

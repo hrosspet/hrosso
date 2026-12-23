@@ -45,12 +45,12 @@
     if (i == null) { tip.style.display = "none"; cv.style.cursor = ""; return null; }
     var p = D.people[i]; tip.innerHTML = ""; var s = document.createElement("b"); s.textContent = p.n; tip.appendChild(s);
     tip.appendChild(document.createTextNode(" " + (p.b ? (p.ba ? "~" : "") + p.b : "~" + p.y) + (p.d ? "–" + p.d : "") + (p.p ? ", " + p.p : "")));
-    if (tap) { var a = document.createElement("a"); a.href = U.tree + "#" + i; a.textContent = U.open; tip.appendChild(document.createElement("br")); tip.appendChild(a); }
+    if (tap) { var a = document.createElement("a"); a.href = U.tree + "#" + p.i; a.textContent = U.open; tip.appendChild(document.createElement("br")); tip.appendChild(a); }
     tip.style.display = "block"; var hw = tip.offsetWidth / 2 + 8; tip.style.left = Math.min(W - hw, Math.max(hw, x)) + "px"; tip.style.top = y + "px"; cv.style.cursor = "pointer"; return i;
   }
   earth.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") show(e); });
   earth.addEventListener("pointerleave", function () { if (R.hi != null) { R.hi = null; ask(); } tip.style.display = "none"; });
-  earth.addEventListener("click", function (e) { if (e.target.closest("a")) return; var t = window.matchMedia("(hover:none)").matches, i = show(e, t); if (i != null && !t) location.href = U.tree + "#" + i; });
+  earth.addEventListener("click", function (e) { if (e.target.closest("a")) return; var t = window.matchMedia("(hover:none)").matches, i = show(e, t); if (i != null && !t) location.href = U.tree + "#" + D.people[i].i; });
   // the one pear that falls
   var drop = document.getElementById("drop"), motto = document.querySelector(".fallen");
   if (drop) {
