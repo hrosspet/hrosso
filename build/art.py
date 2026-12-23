@@ -95,7 +95,7 @@ def og(lead):
     """Page for the 1200 x 630 preview picture that messengers show under a link."""
     inner, fall, _ = tree(json.load(open(os.path.join(HERE, "config.json")))["tree_seed"])
     return f'''<!DOCTYPE html><meta charset="utf-8"><style>@font-face{{font-family:LM;src:url(../public/fonts/lm-bold.woff2)}}body{{margin:0;width:1200px;height:630px;overflow:hidden;background:#DCEAF0;color:{INK};position:relative}}
-.w{{position:absolute;left:70px;top:150px;width:600px}}p{{font:700 40px/1.2 LM;margin:34px 0 0;width:560px}}.t{{position:absolute;left:705px;top:22px;width:372px}}.g{{position:absolute;left:0;right:0;top:572px;height:60px;background:#2B2019;border-top:7px solid {LEAF}}}</style>
+.w{{position:absolute;left:70px;top:150px;width:600px}}p{{font:700 40px/1.2 LM;margin:34px 0 0;width:560px;text-wrap:balance}}.t{{position:absolute;left:705px;top:22px;width:372px}}.g{{position:absolute;left:0;right:0;top:572px;height:60px;background:#2B2019;border-top:7px solid {LEAF}}}</style>
 <div class="w">{wordmark()}<p>{lead}</p></div><svg class="t" viewBox="120 0 660 1003">{inner}<g transform="translate({fall[0]:.0f} {fall[1]:.0f})">{pear_svg(.6)}</g></svg><div class="g"></div>'''
 
 if __name__ == "__main__":
