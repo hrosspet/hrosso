@@ -28,12 +28,13 @@
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function ease(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function wob(x, s) { var i = Math.floor(x), f = ease(0, 1, x - i); return (rnd(i + s) * (1 - f) + rnd(i + 1 + s) * f) * 2 - 1; } // smooth random line between -1 and 1
-  // skin (optional): k = strength of the bark pattern, tw(s) = how far the section has turned after the distance s, m(a, s, t, n) = [radius factor, brightness]
+  // skin (optional): a, z = the first or last ring lies level, so that two roots meet without a gap, k = strength of the bark pattern, tw(s) = how far the section has turned after the distance s, m(a, s, t, n) = [radius factor, brightness]
   function tube(pts, rad, col, id, sides, skin) {
     var base = n0, u = null, s = 0, L = pts.length - 1, k = skin ? skin.k : 0, m = skin && skin.m;
     pts.forEach(function (p, i) {
       if (i) s += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1], p[2] - pts[i - 1][2]);
       var t = norm(sub(pts[Math.min(L, i + 1)], pts[Math.max(0, i - 1)])); if (!u) u = norm(cross(t, Math.abs(t[1]) > .8 ? [1, 0, 0] : [0, 1, 0]));
+      if (m) { var up1 = Math.max(skin.z ? 1 - (L - i) * .28 : 0, skin.a ? 1 - i * .28 : 0); if (up1 > 0) t = norm(mix3(t, [0, -1, 0], up1)); }
       var w = cross(t, u); u = norm(cross(w, t)); w = norm(cross(t, u)); var r = rad(i / L), c = col(p, i / L), tw = m ? skin.tw(s) : 0;
       for (var q = 0; q < sides; q++) {
         var a = q / sides * 6.28319, x = Math.cos(a + tw), y = Math.sin(a + tw), n = [u[0] * x + w[0] * y, u[1] * x + w[1] * y, u[2] * x + w[2] * y], f = m ? m(a, s, i / L, n) : [1, 1];
@@ -41,7 +42,7 @@
       }
       if (i) for (q = 0; q < sides; q++) { var a0 = base + (i - 1) * sides + q, a1 = base + (i - 1) * sides + (q + 1) % sides; F.push(a0, a1, a0 + sides, a1, a1 + sides, a0 + sides); }
     });
-    if (m) for (var i = 0; i <= L; i++) for (var q = 0; q < sides; q++) { // the real normals of the ridged surface
+    if (m) for (var i = skin.a ? 1 : 0; i <= (skin.z ? L - 1 : L); i++) for (var q = 0; q < sides; q++) { // the real normals of the ridged surface
       var o = base + i * sides, g = function (v) { return [V[v * 3], V[v * 3 + 1], V[v * 3 + 2]]; }, b = (o + q) * 3, e = norm(cross(sub(g(o + (q + 1) % sides), g(o + (q + sides - 1) % sides)), sub(g(base + Math.min(L, i + 1) * sides + q), g(base + Math.max(0, i - 1) * sides + q))));
       if (e[0] * N[b] + e[1] * N[b + 1] + e[2] * N[b + 2] < 0) e = [-e[0], -e[1], -e[2]]; N[b] = e[0]; N[b + 1] = e[1]; N[b + 2] = e[2];
     }
@@ -57,15 +58,15 @@
   function thick(p) { return Math.pow(p.w, .5) * .42 * (p.L ? 1.9 : 1) + (p.L ? 1.1 : .34); }
   function tint(p) { return function (q) { return p.L ? mix3(BARK, PEAR, Math.max(0, Math.min(1, -q[1] / 26 + .15))) : mix3(BARK, ROOT, Math.max(0, Math.min(1, -q[1] / 130))); }; }
   var lines = []; // a few points of every root, for finding the root under the pointer
-  function root(i, a, b, ra, rb) {
+  function root(i, a, b, ra, rb, top) {
     var p = P[i], big = rb > 2 && !p.q, h = Math.hypot(b[0] - a[0], b[2] - a[2]), len = Math.abs(b[1] - a[1]) + h, n = Math.max(7, Math.min(26, Math.round(len / 7))) * (big ? 2 : 1), ph = rnd(i) * 6.28, ph2 = rnd(i + 300) * 6.28, amp = Math.min(3.4, len * .035), fr = 5 + rnd(i + 900) * 5, pts = [];
     for (var s = 0; s <= n; s++) {
       var t = s / n, e = Math.min(1, t / .72), k = e * e * (3 - 2 * e), q = Math.sin(t * Math.PI);
       pts.push([a[0] + (b[0] - a[0]) * k + q * amp * Math.sin(t * fr + ph), a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * k + q * amp * Math.sin(t * fr * .8 + ph2)]);
     }
-    var col = tint(p), sides = p.w > 25 || p.L ? 9 : 6, r = Math.max(.6, rb);
+    var col = tint(p), sides = p.w > 25 || p.L ? 9 : 6, r = Math.max(.6, rb), skin = big ? gnarl(i, Math.min(.75, rb * .2), (rnd(i + 70) < .5 ? -1 : 1) * .022, 0) : null; if (big) skin.a = skin.z = 1;
     if (p.q) for (s = 0; s + 1 < pts.length; s += 2) tube([0, .07, .22, .78, .93, 1].map(function (t) { return mix3(pts[s], pts[s + 1], t); }), function (t) { return r * [.25, .72, 1, 1, .72, .25][Math.round(t * 5)]; }, col, i, Math.max(7, sides));
-    else tube(pts, function (t) { return ra + (rb - ra) * t; }, col, i, big ? 15 : sides, big ? gnarl(i, Math.min(.75, rb * .2), (rnd(i + 70) < .5 ? -1 : 1) * .022, 0) : null);
+    else tube(pts, function (t) { return ra + (rb - ra) * t + (big ? (top - ra) * (1 - ease(0, .3, t)) : 0); }, col, i, big ? 15 : sides, skin);
     lines.push([i, pts]);
   }
   // the first roots leave the trunk along the ground: they wander, dip, and two that go the same way wind round each other for a while
@@ -84,8 +85,8 @@
       var side = env * (amp * wob(g / 40, S) + 1.7 * wob(g / 13, S + 40)) + R * Math.cos(ph) + G.turn * d * Math.exp(-d / 45) * (1 - t), y = 5 + (e[1] - 5) * Math.pow(t, 1.9) + 8 * Math.exp(-d / 9) + env * (2.6 * wob(g / 31, S + 60) + 1.1 * wob(g / 12, S + 80)) + R * .7 * Math.sin(ph);
       pts.push(s === n ? b.slice() : [e[0] * k + sx * side, y, e[2] * k + sz * side]);
     }
-    var col = tint(p); foot.push([Math.atan2(pts[4][2], pts[4][0]), ra]);
-    tube(pts, function (t) { return (ra + (rb - ra) * t) * (.35 + .65 * ease(0, 15 / h, t * 1.5)); }, col, i, big ? 26 : 10, gnarl(i, big ? 1 : .6, (rnd(i + 70) < .5 ? -1 : 1) * .02, .5)); lines.push([i, pts]);
+    var col = tint(p), skin = gnarl(i, big ? 1 : .6, (rnd(i + 70) < .5 ? -1 : 1) * .02, .5); skin.z = big; foot.push([Math.atan2(pts[4][2], pts[4][0]), ra]);
+    tube(pts, function (t) { return (ra + (rb - ra) * t) * (.35 + .65 * ease(0, 15 / h, t * 1.5)); }, col, i, big ? 26 : 10, skin); lines.push([i, pts]);
     // thin rootlets: only decoration, always much thinner than any root that stands for a person
     for (var j = 0, m = big ? 12 : 3; j < m; j++) {
       var q = S + i + j * 9 + 500, at = Math.round(n * (.1 + .75 * (j + rnd(q)) / m)), c = pts[at], dir = norm(sub(pts[Math.min(n, at + 2)], c)), sd = j % 2 ? 1 : -1, v = [dir[0] * .7 - dir[2] * sd, -.25, dir[2] * .7 + dir[0] * sd], l = [c], st = 1.6 + rnd(q + 1) * 2.4;
@@ -95,8 +96,8 @@
   }
   tops.forEach(first);
   // where two thick roots meet at a person, a round knot closes the gap between their ends
-  P.forEach(function (p, i) { var r = thick(p) * .99; if (r < 2 || p.q || !parents[i].length) return; tube([-1, -.92, -.7, -.38, 0, .38, .7, .92, 1].map(function (v) { return [pos[i][0], pos[i][1] - v * r, pos[i][2]]; }), function (t) { return [.02, .39, .71, .92, 1, .92, .71, .39, .02][Math.round(t * 8)] * r; }, tint(p), i, 14, { k: .4, tw: function () { return 0; }, m: function () { return [1, 1]; } }); });
-  P.forEach(function (p, i) { p.c.forEach(function (c) { root(i, pos[c], pos[i], Math.min(thick(P[c]), thick(p) * 1.12), thick(p)); }); });
+  P.forEach(function (p, i) { var r = thick(p) * .96; if (r < 2 || p.q || !parents[i].length) return; tube([-1, -.92, -.7, -.38, 0, .38, .7, .92, 1].map(function (v) { return [pos[i][0], pos[i][1] - v * r, pos[i][2]]; }), function (t) { return [.02, .39, .71, .92, 1, .92, .71, .39, .02][Math.round(t * 8)] * r; }, tint(p), i, 14, { k: .4, tw: function () { return 0; }, m: function () { return [1, 1]; } }); });
+  P.forEach(function (p, i) { p.c.forEach(function (c) { root(i, pos[c], pos[i], Math.min(thick(P[c]), thick(p) * 1.12), thick(p), thick(P[c])); }); });
   P.forEach(function (p, i) { if (parents[i].length) return; var l = 9 + rnd(i) * 13, e = [pos[i][0] + (rnd(i + 3) - .5) * 9, pos[i][1] - l, pos[i][2] + (rnd(i + 4) - .5) * 9], m = [(pos[i][0] + e[0]) / 2 + (rnd(i + 5) - .5) * 3, pos[i][1] - l * .55, (pos[i][2] + e[2]) / 2]; tube([pos[i], m, e], function (t) { return thick(p) * (1 - t) + .06; }, function () { return p.L ? PEAR : ROOT; }, i, 5); });
 
   // ---- the pear tree
@@ -132,10 +133,10 @@
   // ---- shaders
   var HEAD = "precision highp float;uniform vec3 uCam,uTgt;uniform vec2 uRes;uniform float uTan,uK,uPitch,uYaw,uDist,uFront;" +
     "vec3 lay(float e,float w){vec3 c=vec3(.169,.125,.098);" + [[58, "#47301F"], [126, "#6B4326"], [204, "#575040"], [281, "#37424A"], [354, "#232B31"]].map(function (l, i) { return "c=mix(c,vec3(" + hex(l[1]).map(function (v) { return v.toFixed(3); }) + "),smoothstep(-.6,.6,e-" + l[0] + ".-3.*sin(w*.021+" + (i * 2.2).toFixed(1) + ")-1.4*sin(w*.063+" + i + ".)));"; }).join("") + "return c;}" +
-    "vec3 bg(vec2 f){vec2 p=f/uRes*2.-1.;vec3 d0=normalize(uTgt-uCam),r=normalize(cross(d0,vec3(0,1,0))),u=cross(r,d0);vec3 d=normalize(d0+r*p.x*uTan*uRes.x/uRes.y+u*p.y*uTan);" +
-    "vec3 h=normalize(vec3(uTgt.x-uCam.x,0.,uTgt.z-uCam.z));float t=dot(uTgt-uCam,h)/max(dot(d,h),.03);vec3 q=uCam+d*t;float e=-q.y/uK,w=dot(q-uTgt,r)+uYaw*260.;" +
+    "vec3 bgd(vec2 f,float lo){vec2 p=f/uRes*2.-1.;vec3 d0=normalize(uTgt-uCam),r=normalize(cross(d0,vec3(0,1,0))),u=cross(r,d0);vec3 d=normalize(d0+r*p.x*uTan*uRes.x/uRes.y+u*p.y*uTan);" +
+    "vec3 h=normalize(vec3(uTgt.x-uCam.x,0.,uTgt.z-uCam.z));float t=dot(uTgt-uCam,h)/max(dot(d,h),.03);vec3 q=uCam+d*t;float e=max(-q.y/uK,lo),w=dot(q-uTgt,r)+uYaw*260.;" +
     "vec3 c=lay(e,w);c=mix(c,vec3(.247,.431,.22),(1.-smoothstep(1.2,2.,e)));c=mix(c,vec3(.863,.918,.941),1.-smoothstep(-.2,.2,e));" +
-    "float m=smoothstep(.42,.95,uPitch);return mix(c,vec3(.150,.120,.098)*(1.15-.35*dot(p,p)),m);}";
+    "float m=smoothstep(.42,.95,uPitch);return mix(c,vec3(.150,.120,.098)*(1.15-.35*dot(p,p)),m);}vec3 bg(vec2 f){return bgd(f,-1e4);}"; // bgd: the same picture, but never higher than the depth lo
   function prog(vs, fs) {
     var p = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, HEAD + fs]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); });
     gl.linkProgram(p); var c = {}; return { p: p, u: function (n) { return c[n] || (c[n] = gl.getUniformLocation(p, n)); }, a: function (n) { return gl.getAttribLocation(p, n); } };
@@ -148,7 +149,7 @@
     "float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+o.yxx),f.x),mix(h3(i+o.xyx),h3(i+o.yyx),f.x),f.y),mix(mix(h3(i+o.xxy),h3(i+o.yxy),f.x),mix(h3(i+o.xyy),h3(i+o.yyy),f.x),f.y),f.z);}" +
     "void main(){if(vP.y<uFront)discard;vec3 n=normalize(vN);float l=.56+.5*max(dot(n,uL),0.)+.12*n.y;vec3 c=vC*l;" +
     // bark: long streaks that follow the twist of the root; they fade out where they would be finer than a pixel
-    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uAny>.5&&vH>-.5){if(vH>.5){c=mix(vC*l,vec3(1.,.985,.92),.78);f*=.25;}else f=max(f,mix(.68,.4,smoothstep(-6.,4.,vP.y)));}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),1.);}");
+    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uAny>.5&&vH>-.5){if(vH>.5){c=mix(vC*l,vec3(1.,.985,.92),.78);f*=.25;}else{float h=smoothstep(-40.,4.,vP.y),d=mix(.68,.52,h);c=mix(c,bgd(gl_FragCoord.xy,3.),d);f=max(f-d,0.)/(1.-d)*(1.-.85*h);}}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),1.);}");
   var pFlat = prog("attribute vec3 aP;uniform mat4 uVP;uniform float uY;varying vec3 vP;void main(){vP=vec3(aP.x,aP.y+uY,aP.z);gl_Position=uVP*vec4(vP,1.);}", "uniform vec4 uC;varying vec3 vP;void main(){float f=smoothstep(uDist*.9,uDist*2.2,length(vP-uCam));gl_FragColor=vec4(uC.rgb,uC.a*(1.-f*.8));}");
   var pDot = prog("attribute vec3 aP,aC;attribute float aS,aH;uniform mat4 uVP;uniform float uPx;varying vec3 vC,vP;varying float vH;void main(){vP=aP;vC=aC;vH=aH;gl_Position=uVP*vec4(aP,1.);gl_PointSize=max(2.5,aS*uPx/gl_Position.w)*(1.+aH*.5);}",
     "uniform float uAny;varying vec3 vC,vP;varying float vH;void main(){if(vP.y<uFront)discard;vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;" + FOG + "if(uAny>.5)f=vH>.5?0.:max(f,.6);vec3 c=vH>.5?vec3(1.,.985,.92):vC*(1.12-.32*r);gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),1.-smoothstep(.75,1.,r));}");
