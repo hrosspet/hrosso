@@ -1,6 +1,6 @@
 # hrosso.com
 
-A family tree shown as the roots of a pear tree. Static pages in English and Czech, no server, no trackers, nothing loaded from other sites.
+A family tree shown as the roots of a pear tree. Static pages in English, Czech and Slovak, no server, no trackers, nothing loaded from other sites.
 
 - `public/`: the finished site. This is the only folder to publish.
 - `build/`: Python scripts that make it.
@@ -28,7 +28,7 @@ The source branches don't contain `public/assets/living.js` either, so a copy bu
 |---|---|
 | `build/public_data.py` | Applies the rule for who may be public |
 | `build/export.py` | Turns the public ancestors into positions, places and trades |
-| `build/content.py` | All texts, English and Czech |
+| `build/content.py`, `build/content_sk.py` | All texts: English and Czech, and Slovak. The build stops when one of the languages lacks a text |
 | `build/art.py` | Draws the wordmark, arms, tree and favicon |
 | `build/build_site.py` | Writes `public/` |
 | `build/check_privacy.py` | Searches every published file for names of living people |

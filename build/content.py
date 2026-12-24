@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""All texts of hrosso.com, English and Czech. {n…} are filled in by build_site.py from the data, so they stay right when the tree grows."""
+"""All texts of hrosso.com in English and Czech; the Slovak ones are in content_sk.py. {n…} are filled in by build_site.py from the data, so they stay right when the tree grows."""
 
 # (graph key of the person, year the plate stands at, title EN, text EN, title CS, text CS)
 STORIES = [
@@ -139,11 +139,11 @@ SONG = ("Mám ja hrušku a nič na nej,", "mám frajerku, čo mám po nej?", "Ja
 
 T = {
 "en": dict(
- lang="en", other="cs", other_name="Česky", title="Hroššo: an ordinary family, or a dynasty?",
+ lang="en", own_name="English", title="Hroššo: an ordinary family, or a dynasty?",
  desc="A pear tree with {n} ancestors for roots: farmers, millers, smiths and headmen from Slovakia and Bohemia, back to the 16th century.",
  nav=[("roots","Roots"),("house","The house"),("name","The name"),("realm","The realm"),("sources","Sources")], nav_tree="Explore the tree", nav_names="All names", skip="Skip to the content", home="Home",
  lead="An ordinary family, or a dynasty?",
- intro="Above the ground are the living, and those who died not long ago. Below it are {n} of their ancestors. Each one is a root that reaches down to the year they were born. Scroll down to dig.",
+ intro="The family tree of the Hroššos and of the families they come from. It has {n} ancestors, going back to the 16th century, mostly farmers, cottagers and day labourers from Slovak and Czech villages. It is based on parish registers, land books, censuses and the stories told in the family.",
  hero_link="See who is who in the tree",
  motto="The pear does not fall far from the tree.",
  ground="This is the ground line, {ground}. Everyone below it was born more than a hundred years ago and died more than thirty years ago. Czech law keeps birth and death registers closed for the same time. For the living, above it, we give no dates and no addresses.",
@@ -165,9 +165,9 @@ T = {
  foot="No cookies, no tracking, nothing loaded from other servers.", foot_map="Village coordinates and borders: © OpenStreetMap contributors.", foot_fonts="Typefaces: Latin Modern (GUST) and Clear Sans (Intel).",
  tree_title="Explore the tree", tree_help="Drag to move, scroll or pinch to zoom, click a pear or a root to see who it is.", search="Find a name or a village", noresult="Nobody with that name is in the tree.", fit="Show everyone", zin="Zoom in", zout="Zoom out", close="Close",
  p_born="born", p_about="about", p_est="born around {y} (estimated)", p_died="died", p_village="Village", p_trade="Trade", p_parents="Parents", p_child="Child", p_noparents="Not found yet. If you know, please write to us.", p_partner="Partner", p_children="Children", p_town="Town", p_dead="No longer living", p_nee="née {s}", p_siblings="Brothers and sisters", p_above="Above the ground", flat="In 2D", p_private="A descendant who is not named here", p_unproven="The link to the next generation up is probable or possible, not proven.", p_unproven2="A link higher up this root is not proven, so this person may not belong here.", p_husband="married name {s}", p_path="Path to the surface", p_nomaiden="Maiden name not known; her married name was {s}.",
- names_title="All names", names_p="The surnames of all {n} ancestors below the ground line, with the villages and years where they appear. Women are listed under the name they were born with, when it is known.", names_cols=("Surname","People","Years of birth","Villages"), names_nomaiden="(maiden name not known)", nf_h="Nothing is buried here.", nf_p="This page does not exist. The tree is this way.", nf_a="Go to the tree"),
+ names_title="All names", names_p="The surnames of all {n} ancestors below the ground line, with the villages and years where they appear. Women are listed under the name they were born with, when it is known.", names_cols=("Surname","People","Years of birth","Villages"), names_nomaiden="(maiden name not known)", nf_h="There is no root here.", nf_p="This page does not exist. The tree is this way.", nf_a="Go to the tree"),
 "cs": dict(
- lang="cs", other="en", other_name="English", title="Hroššo: obyčejná rodina, nebo dynastie?",
+ lang="cs", own_name="Česky", title="Hroššo: obyčejná rodina, nebo dynastie?",
  desc="Hrušeň, která má místo kořenů {n} předků: sedláky, mlynáře, kováře a rychtáře ze Slovenska a Čech až do 16. století.",
  nav=[("roots","Kořeny"),("house","Rod"),("name","Jméno"),("realm","Říše"),("sources","Prameny")], nav_tree="Prozkoumat strom", nav_names="Všechna jména", skip="Přeskočit na obsah", home="Domů",
  lead="Obyčejná rodina, nebo dynastie?",
@@ -202,9 +202,31 @@ FEM = {"Falladová": "Fallada", "Hovorková": "Hovorka", "Konopásková": "Konop
 GUESSED = set()
 # {words in braces} are only shown when there are people above the ground (living.js)
 T3 = {
-"en": dict(nav="In 3D", title="The roots in 3D", help="Drag to turn, scroll to dig, click {a pear or }a root to see who it is.", help_touch="Swipe sideways to turn, up to dig. Two fingers tilt and zoom.", intro="Every root goes down at the village where the person was born, and as deep as the year.{ Above the ground a thin line leads from every household to its town.}", side="From the side", above="From above", turn="Turn slowly", stop="Stop turning", next="Next story", prev="Previous story", year="Year", no3d="This browser cannot show 3D graphics. The flat tree has the same people."),
+"en": dict(nav="In 3D", title="The roots in 3D", help="Drag to turn, scroll to go back in time, click {a pear or }a root to see who it is.", help_touch="Swipe sideways to turn, up to go back in time. Two fingers tilt and zoom.", intro="Every root goes down at the village where the person was born, and as deep as the year.{ Above the ground a thin line leads from every household to its town.}", side="From the side", above="From above", turn="Turn slowly", stop="Stop turning", next="Next story", prev="Previous story", year="Year", no3d="This browser cannot show 3D graphics. The flat tree has the same people."),
 "cs": dict(nav="Ve 3D", title="Kořeny ve 3D", help="Tažením otáčíte, kolečkem jdete do minulosti, kliknutím na {hrušku nebo }kořen zjistíte, kdo to je.", help_touch="Tahem do strany otáčíte, nahoru jdete do minulosti. Dvěma prsty nakláníte a přibližujete.", intro="Každý kořen vede do vsi, kde se ten člověk narodil, a sahá tak hluboko, jak dávno to bylo.{ Z koruny vede od každé domácnosti linka k jejímu městu.}", side="Z boku", above="Shora", turn="Pomalu otáčet", stop="Zastavit otáčení", next="Další příběh", prev="Předchozí příběh", year="Rok", no3d="Tento prohlížeč neumí 3D grafiku. Plochý strom ukazuje stejné lidi."),
 }
+import content_sk as SK
+T["sk"], T3["sk"] = SK.T, SK.T3
+LANGS = [("en", ""), ("cs", "cs/"), ("sk", "sk/")]     # language, folder; the first one is also what other languages get
+def story(s, lang): return {"en": s[2:4], "cs": s[4:6]}[lang] if lang != "sk" else SK.STORIES[s[0]]
+def trade(k, lang, c=1):
+    w = {"en": TRADES[k][:2] + TRADES[k][1:2], "cs": TRADES[k][2:], "sk": SK.TRADES[k]}[lang]
+    return w[0 if c == 1 else 1 if c < 5 else 2]
+def heads(lang): return SK.HEADS if lang == "sk" else [(h[0], h[2], h[3]) if lang == "en" else (h[1], HEADS_YEARS_CS.get(h[2], h[2]), h[4]) for h in HEADS]
+def names(lang): return [(n[0], n[1], SK.NAMES[i] if lang == "sk" else n[2 if lang == "en" else 3]) for i, n in enumerate(NAMES)]
+AND = {"en": " and ", "cs": " a ", "sk": " a "}
+def check():
+    """Nothing may be missing in one of the languages, and the fill-ins in braces must be the same."""
+    import re
+    bad = [f"story {s[0]}" for s in STORIES if s[0] not in SK.STORIES] + [f"trade {k}" for k in TRADES if k not in SK.TRADES] + [f"extra story {k}" for k in SK.STORIES if k not in {s[0] for s in STORIES}]
+    if len(SK.HEADS) != len(HEADS) or len(SK.NAMES) != len(NAMES): bad.append("heads or names")
+    marks = lambda v: sorted(re.findall(r"\{\w+\}", str(v)))
+    for t in (T, T3):
+        for l in t:
+            bad += [f"{l}: {k}" for k in set(t["en"]) ^ set(t[l])] + [f"{l}: fill-ins of {k}" for k in t["en"] if k in t[l] and k not in ("intro", "hud1") and marks(t["en"][k]) != marks(t[l][k])]
+            bad += [f"{l}: length of {k}" for k in ("nav", "dl", "src", "stat", "names_cols") if isinstance(t["en"].get(k), (list, tuple)) and len(t["en"][k]) != len(t[l][k])]
+    if bad: raise SystemExit("texts missing: " + ", ".join(bad))
+
 def norm_surname(s, masc=()):
     """One heading per surname: feminine forms go under the masculine one."""
     s = s.strip()
