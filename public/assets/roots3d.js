@@ -145,7 +145,7 @@
   // The order is that of the roots, turned upside down: a generation is a layer, the youngest hang highest, and a child's branch begins where the branches of its parents meet.
   // The crown is first laid out flat, as it is seen in the first view (own units u: one pixel there, up is negative). Then every household moves towards the depth of its town
   // along the line of sight, so that the first view stays exactly as it was laid out and the tree still has depth when it is turned.
-  var woods = [], SMALL = innerWidth < 861, SU = 1.57, TOP = SMALL ? 838 : 606, HALF = 400, MID = 0, kidsUp = {}, marks = [], bits = [], tip = [], text = [], homes = [], STEM = [.40, .31, .18], DRY = [.80, .62, .32], DRYD = [.60, .43, .20];
+  var woods = [], SMALL = innerWidth < 861, SU = 1.57, TOP = SMALL ? 846 : 644, HALF = 400, MID = 0, kidsUp = {}, marks = [], bits = [], tip = [], text = [], homes = [], STEM = [.40, .31, .18], DRY = [.80, .62, .32], DRYD = [.60, .43, .20];
   function wid(n) { return NP + NA + n; }
   function kidsOf(k) { return A.map(function (_, c) { return c; }).filter(function (c) { return A[c].parents.indexOf(k) >= 0; }); }
   A.forEach(function (p, k) { p.roots.forEach(function (r) { (kidsUp[r] = kidsUp[r] || []).push(k); }); });
@@ -159,7 +159,7 @@
   }
   if (NA) [].forEach.call(document.querySelectorAll(".liv"), function (e) { e.hidden = false; }); // the words that are only true with people in the tree
   if (NA) (function () {
-    var TOWN = window.LIVING.towns, EAST = 60, PH = 41, LH = SMALL ? 41 : 32, WS = SMALL ? 1.27 : 1, ROW = SMALL ? [704, 492, 376, 264, 152] : [566, 458, 352, 248, 146], STAG = SMALL ? [86, 94] : [0, 0], DROOP = SMALL ? [10, 10, 10, 8, 4] : [46, 38, 28, 16, 4], x = [], y = [], z = [], kids = A.map(function (_, k) { return kidsOf(k); });
+    var TOWN = window.LIVING.towns, EAST = 60, PH = 41, LH = SMALL ? 41 : 32, WS = SMALL ? 1.27 : 1, ROW = SMALL ? [712, 500, 376, 264, 152] : [600, 496, 368, 243, 142], STAG = SMALL ? [86, 94] : [0, 0], DROOP = SMALL ? [10, 10, 10, 8, 4] : [32, 34, 28, 16, 4], x = [], y = [], z = [], kids = A.map(function (_, k) { return kidsOf(k); });
     function mean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
     function where(k) { return TOWN[A[k].town] ? A[k].town : ""; } function above(k) { return A[k].parents.length > 0; }
     function folk(k) { return kids[k].reduce(function (l, c) { return l.concat(folk(c)); }, [k]); }
@@ -187,10 +187,14 @@
     place(keep); rows = now;
 
     // ---- how far apart: every row as close to the wishes of parents and children as the names allow
-    var size = A.map(function () { return 1; }), hi = [], n0k = 0; for (var q1 = 1; q1 < 5; q1++) A.forEach(function (p, i) { if (p.gen === q1) size[i] = folk(i).length; });
+    var size = A.map(function () { return 1; }), hi = [], way = [], stemOf = [], fams = [], high = 1; for (var q1 = 1; q1 < 5; q1++) A.forEach(function (p, i) { if (p.gen === q1) size[i] = folk(i).length; });
     function bough(i) { return 3 + 2.7 * Math.pow(size[i] - 1, .62); }
-    rows[0].forEach(function (u) { u.m.forEach(function (k) { hi[k] = SMALL ? n0k++ % 2 : 0; }); }); if (SMALL) rows[1].forEach(function (u) { var h = u.m.some(function (k) { return kids[k].length; }) ? 1 : 0; u.m.forEach(function (k) { hi[k] = h; }); });
-    function gap(row, a, b, same) { if (row === 0 && !SMALL) return W0[a] / 2 + W0[b] / 2 + (of[a] !== of[b] && A[a].parents.some(function (q) { return A[b].parents.indexOf(q) >= 0; }) ? 23 : 18); if (row === 0) { var t = hi[a] ? a : b, l = hi[a] ? b : a; return Math.max(W0[t] / 2 + 25, W0[l] / 2 + 12); } if (row === 1 && !same && !hi[a] !== !hi[b]) { t = hi[a] ? a : b; l = hi[a] ? b : a; return Math.max(W0[l] / 2 + bough(t) + 20, W0[t] / 2 + 18 + bough(t)); } return W0[a] / 2 + W0[b] / 2 + (same ? (SMALL ? 18 : 10) + (above(a) && above(b) ? 0 : above(a) || above(b) ? limbed(a, b) : bough(a) + 42) : (row > 2 ? 24 : SMALL ? 44 : 20) + Math.max(bough(a), bough(b)) + .7 * Math.min(bough(a), bough(b))); }
+    function kin2(a, b) { return above(a) && above(b) && A[a].parents.length === A[b].parents.length && A[a].parents.every(function (q) { return A[b].parents.indexOf(q) >= 0; }); } // the same parents
+    function brood(k) { return A.map(function (_, i) { return i; }).filter(function (i) { return i === k || kin2(i, k); }); }
+    var line0 = []; rows[0].forEach(function (u) { line0 = line0.concat(u.m); }); line0.forEach(function (k, i) { // on a phone two heights by turns; of three children the middle one hangs higher, above the stem
+      var n = 0, j = i; if (!SMALL) { hi[k] = 0; return; } while (j > 0 && kin2(line0[j - 1], k)) { j--; n++; } j = i; while (j < line0.length - 1 && kin2(line0[j + 1], k)) j++; var all = n + 1 + j - i; hi[k] = high = all > 3 ? 0 : all === 3 ? n % 2 : 1 - high;
+    }); if (SMALL) rows[1].forEach(function (u) { var h = u.m.some(function (k) { return kids[k].length; }) ? 1 : 0; u.m.forEach(function (k) { hi[k] = h; }); });
+    function gap(row, a, b, same) { var n = (way[a] === 1 ? 1 : 0) + (way[b] === -1 ? 1 : 0), one = stemOf[a] != null && stemOf[a] === stemOf[b]; if (row === 0 && !hi[a] === !hi[b]) return W0[a] / 2 + W0[b] / 2 + (one ? n > 1 ? 24 : 18 : Math.max(18, 8 + 12 * n)); if (row === 0) { var t = hi[a] ? a : b, l = hi[a] ? b : a; return Math.max(W0[t] / 2 + 25, W0[l] / 2 + 12); } if (row === 1 && !same && !hi[a] !== !hi[b]) { t = hi[a] ? a : b; l = hi[a] ? b : a; return Math.max(W0[l] / 2 + bough(t) + 20, W0[t] / 2 + 18 + bough(t)); } return W0[a] / 2 + W0[b] / 2 + (same ? (SMALL ? 18 : 10) + (above(a) && above(b) ? 0 : above(a) || above(b) ? limbed(a, b) : bough(a) + 42) : (row > 2 ? 24 : SMALL ? 44 : 20) + Math.max(bough(a), bough(b)) + .7 * Math.min(bough(a), bough(b)) + (n > 1 && !one && kin2(a, b) ? 16 : 0)); }
     function limbed(a, b) { var o = above(a) ? b : a; return A[o].roots.length ? bough(a) + 10 : 0; } // both have a branch of their own: one of them runs between the two
     function set(u) { x[u.m[0]] = u.x - u.w / 2; if (u.m.length > 1) x[u.m[1]] = u.x + u.w / 2; }
     rows.forEach(function (r, g) { r.forEach(function (u, i) { u.w = u.m.length > 1 ? gap(g, u.m[0], u.m[1], true) : 0; u.x = i * 100 - r.length * 50; set(u); }); });
@@ -203,6 +207,27 @@
       var k = u.m[0], l = heirs(u), c = l.length ? mean(l.map(function (q) { return x[q]; })) : u.x; if (!above(k) && Math.abs(c - u.x) < 70) return u.x > 0 ? -1 : 1;
       return Math.abs(c - u.x) > 14 ? (c > u.x ? 1 : -1) : l.length === 1 && lane(l[0]) || lane(k) || (above(k) && px(k) >= u.x ? 1 : -1);
     }
+    // on which side of their name everybody's branch comes up, and which brothers and sisters share the stem up to the height of the pears (the others part right above their parents)
+    function jx(u) { return u.m.length > 1 ? u.x : u.x + u.s * (side(u.m[0]) + bough(u.m[0]) / 2 + 2); }
+    function ways() {
+      unit.forEach(function (u) { u.s = hand(u); }); stemOf = []; fams = []; var order = []; rows.forEach(function (r) { r.forEach(function (u) { u.m.forEach(function (k) { order.push(k); }); }); });
+      A.forEach(function (p, k) {
+        if (!above(k)) return; var u = unit[of[k]], v = unit[of[p.parents[0]]], a = p.parents.length > 1 || v.m.length < 2 ? jx(v) : x[p.parents[0]], two = u.m.length > 1, s = a < x[k] ? -1 : 1;
+        if (two && above(u.m[0]) && above(u.m[1])) s = k === u.m[0] ? -1 : 1; else if (!two && kids[k].length) s = u.s; else if (!two && lane(k) && Math.abs(a - x[k]) < 60) s = lane(k); else if (Math.abs(a - x[k]) < 9) s = x[k] > 0 ? -1 : 1; way[k] = s;
+      });
+      A.forEach(function (_, k) {
+        if (!above(k)) return; var l = brood(k).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }), n = l.length; if (n < 2 || l[0] !== k) return; var top = l.filter(function (c) { return hi[c]; }), f = { m: l, v: unit[of[A[k].parents[0]]], h: null }, close = l.every(function (c, i) { return !i || order.indexOf(c) === order.indexOf(l[i - 1]) + 1; });
+        function loose(c) { return unit[of[c]].m.length < 2 && !kids[c].length; } function free(c, s) { var u = unit[of[c]]; return loose(c) || (u.m.length > 1 ? c === u.m[s < 0 ? 0 : 1] : u.s === s); }
+        if (close && top.length === 1 && n < 4 && (n < 3 || top[0] === l[1])) { f.h = top[0]; l.forEach(function (c) { if (c !== f.h) way[c] = order.indexOf(c) < order.indexOf(f.h) ? 1 : -1; }); }
+        else if (close && !top.length && (n === 2 ? free(l[0], 1) && free(l[1], -1) : n < 5 && l.every(loose))) { // the stem comes up between two of them, for three on the side where the parents' joint is
+          f.h = -1; f.i = n === 3 && jx(f.v) > x[l[1]] ? 1 : n > 3 ? 1 : 0; l.forEach(function (c, i) { way[c] = i > f.i ? -1 : 1; });
+        }
+        else if (n > 2) { if (loose(l[0])) way[l[0]] = -1; if (loose(l[n - 1])) way[l[n - 1]] = 1; }
+        fams.push(f); if (f.h != null) l.forEach(function (c) { stemOf[c] = f; });
+      });
+      if (!SMALL) order.forEach(function (b, i) { var a = order[i - 1]; if (!i || !above(a) || !above(b) || stemOf[a] || stemOf[b] || kin2(a, b) || !A[a].parents.some(function (q) { return A[b].parents.indexOf(q) >= 0; }) || kids[a].concat(kids[b]).length || brood(a).length + brood(b).length > 2) return; way[a] = 1; way[b] = -1; stemOf[a] = stemOf[b] = i; }); // half-siblings: each a branch of their own, side by side between the two
+    }
+    function footx(k) { return x[k] + way[k] * (side(k) + bough(k) * .6 + 2); } function middle(f) { var n = f.m.length - 1; return (footx(f.m[Math.floor(n / 2)]) + footx(f.m[Math.ceil(n / 2)])) / 2; } // where the middle one of the branches comes up
     function relax(rounds) {
       for (var n = 0; n < rounds; n++) for (var gg = 0; gg < 5; gg++) {
         var g = n % 2 ? gg : 4 - gg, r = rows[g], off = 0, blocks = [], i = 0;
@@ -213,14 +238,19 @@
         });
         blocks.forEach(function (b) { for (var k = 0; k < b.n; k++, i++) { r[i].x = b.s / b.w + r[i].off; set(r[i]); } });
       }
+      var l = 1e9, m = -1e9; A.forEach(function (_, i) { l = Math.min(l, x[i] - W0[i] / 2); m = Math.max(m, x[i] + W0[i] / 2); }); unit.forEach(function (u) { u.x -= (l + m) / 2; set(u); }); // the trunk stands at 0, in the middle
     }
-    relax(60);
+    relax(60); ways(); relax(60);
     [0, 1].forEach(function () {
       unit.slice().sort(function (a, b) { return b.g - a.g; }).forEach(function (u) { // the one who was born on this branch sits on the side it comes from; a partner with a limb of their own out of the trunk sits nearer to the trunk
         if (u.m.length < 2) return; var a = above(u.m[0]), b = above(u.m[1]), k = a ? 0 : 1, left, q, v; if (a === b) return; q = A[u.m[k]].parents; v = unit[of[q[0]]];
         left = A[u.m[1 - k]].roots.length ? u.x < 0 : (q.length < 2 && v.m.length < 2 ? v.x + hand(v) * (W0[q[0]] / 2 + 8) : px(u.m[k])) < u.x; if (left !== (k === 0)) { u.m.reverse(); set(u); }
       });
-      relax(60);
+      ways(); relax(60);
+    });
+    ways(); relax(60);
+    fams.slice().sort(function (a, b) { return a.v.g - b.v.g; }).forEach(function (f) { // the parents of a low fan move under its middle branch, as far as there is room in their row
+      if (f.h != null) return; var u = f.v, r = rows[u.g], i = r.indexOf(u), a = r[i - 1], b = r[i + 1], to = u.x + middle(f) - jx(u); if (b) to = Math.min(to, b.x - b.w / 2 - u.w / 2 - gap(u.g, u.m[u.m.length - 1], b.m[0], false)); if (a) to = Math.max(to, a.x + a.w / 2 + u.w / 2 + gap(u.g, a.m[a.m.length - 1], u.m[0], false)); u.x = to; set(u);
     });
     var lo = 1e9, up1 = -1e9; A.forEach(function (p, i) { lo = Math.min(lo, x[i] - W0[i] / 2); up1 = Math.max(up1, x[i] + W0[i] / 2); }); var mid = (lo + up1) / 2, half = (up1 - lo) / 2;
     unit.forEach(function (u) { u.x -= mid; set(u); }); rows.forEach(function (r, g) { r.forEach(function (u) { var t = u.x / half, h = ROW[g] - DROOP[g] * t * t; u.m.forEach(function (k) { y[k] = -(h + (hi[k] ? STAG[g] : 0)); }); }); });
@@ -253,7 +283,7 @@
       l.deep = function (i) { var t = i / (q.length - 1); return za + (zb - za) * ease(0, 1, t) + Math.sin(t * Math.PI) * 5 * wob(t * 3, S) + l.off[i]; }; dots.push(l); info.n = bits.length; bits.push(info);
     }
     function crossings() { // where two branches cross in the flat picture, the thinner one passes in front with a little distance, without leaves, and leaves a shadow on the other
-      var long = dots.filter(function (l) { return l.info.trunk || l.info.kid != null; }); long.forEach(function (a, i) { for (var j = 0; j < i; j++) { var b = long[j]; for (var m = 1; m < a.q.length; m++) for (var n = 1; n < b.q.length; n++) {
+      var long = dots.filter(function (l) { return l.info.trunk || l.info.stem || l.info.kid != null; }); long.forEach(function (a, i) { for (var j = 0; j < i; j++) { var b = long[j]; for (var m = 1; m < a.q.length; m++) for (var n = 1; n < b.q.length; n++) {
         var p = a.q[m - 1], q = a.q[m], r = b.q[n - 1], s = b.q[n]; if (Math.max(p[0], q[0]) < Math.min(r[0], s[0]) || Math.min(p[0], q[0]) > Math.max(r[0], s[0]) || Math.max(p[1], q[1]) < Math.min(r[1], s[1]) || Math.min(p[1], q[1]) > Math.max(r[1], s[1])) continue;
         var dx = q[0] - p[0], dy = q[1] - p[1], ex = s[0] - r[0], ey = s[1] - r[1], k = dx * ey - dy * ex; if (Math.abs(k) < 1e-6) continue; var t = ((r[0] - p[0]) * ey - (r[1] - p[1]) * ex) / k, u = ((r[0] - p[0]) * dy - (r[1] - p[1]) * dx) / k; if (t < 0 || t > 1 || u < 0 || u > 1) continue;
         var sa = a.s[m - 1] + t * (a.s[m] - a.s[m - 1]), sb = b.s[n - 1] + u * (b.s[n] - b.s[n - 1]), end = 24; if (Math.min(sa, sb, a.s[a.s.length - 1] - sa, b.s[b.s.length - 1] - sb) < end) continue; // they only meet at a joint
@@ -269,7 +299,7 @@
     function knot(q, d, w) { var r = w / 2 / SU, c = at3(q, d); bits.push({ knot: 1 }); tube([-1, -.7, 0, .7, 1].map(function (v) { return [c[0], c[1] - v * r, c[2]]; }), function (t) { return [.03, .71, 1, .71, .03][Math.round(t * 4)] * r; }, function () { return BARK; }, wid(bits.length - 1), 10, { k: .5 }); return bits.length - 1; }
     bits.push({ bole: 1 }); for (var b0 = bole0; b0 < bole0 + ys.length * 36; b0++) I[b0] = wid(0);
     unit.forEach(function (u) { // where the children's branches begin
-      var m = u.m; u.s = hand(u); J[u.id] = m.length > 1 ? [u.x, (y[m[0]] + y[m[1]]) / 2 - 13] : [u.x + u.s * (side(m[0]) + bough(m[0]) / 2 + 2), y[m[0]] - 12];
+      var m = u.m; J[u.id] = m.length > 1 ? [u.x, (y[m[0]] + y[m[1]]) / 2 - 13] : [jx(u), y[m[0]] - 12];
       jz[u.id] = mean(m.map(function (k) { return z[k]; })); u.kids = heirs(u).length;
     });
     function start(k) { var q = A[k].parents, u = unit[of[q[0]]]; if (q.length > 1 || u.m.length < 2) return J[u.id].concat(jz[u.id]); return [x[q[0]] + (q[0] === u.m[0] ? -1 : 1) * 5, y[q[0]] - 8, z[q[0]]]; } // child of only one of the two
@@ -282,14 +312,23 @@
       var t = feet.length > 1 ? i / (feet.length - 1) * 2 - 1 : 0, u = f.u, w = bough(f.k == null ? u.m[0] : f.k), a = [t * 7, -(44 + 46 * (1 - Math.abs(t)))], end = J[u.id], tail = null, s, dx, dy, F, ze = jz[u.id];
       if (f.k != null) { s = f.k === u.m[0] ? -1 : 1; end = [x[f.k] + s * (side(f.k) + w * .7 + 3), y[f.k] + 26]; tail = arch(end, f.k, s); ze = z[f.k]; }
       dx = end[0] - a[0]; dy = end[1] - a[1]; F = ease(10, 130, Math.abs(dx)); // first along the ground, then in one wide curve up between the names
-      limb(bez(a, [a[0] + dx * (.1 + .42 * F), a[1] + dy * (.34 - .16 * F) - 6 * F], [end[0] + dx * .015, a[1] + dy * (.55 - .29 * F)], end, 26).concat(tail || []), 0, ze, 21 + w * .85, Math.max(4, w * .92), { trunk: u.m, to: f.k }, .15);
+      limb(bez(a, [a[0] + dx * (.1 + .56 * F), a[1] + dy * (.34 - .16 * F) - 6 * F], [end[0] + dx * .015, a[1] + dy * (.55 - .41 * F)], end, 26).concat(tail || []), 0, ze, 21 + w * .85, Math.max(4, w * .92), { trunk: u.m, to: f.k }, .15);
       if (tail) limb(hop(f.k, J[u.id]), z[f.k], jz[u.id], Math.max(4, w * .9), Math.max(4, w * .85), { tail: f.k });
     });
-    A.forEach(function (p, k) { // from the parents
-      if (!above(k)) return; var u = unit[of[k]], a = start(k), w = bough(k), two = u.m.length > 1, more = kids[k].length, s = a[0] < x[k] ? -1 : 1, end, pts, m2, j = J[u.id];
-      if (two && above(u.m[0]) && above(u.m[1])) s = k === u.m[0] ? -1 : 1; else if (!two && more) s = u.s; else if (!two && lane(k) && Math.abs(a[0] - x[k]) < 60) s = lane(k); else if (Math.abs(a[0] - x[k]) < 9) s = x[k] > 0 ? -1 : 1;
-      end = [x[k] + s * (side(k) + w * .6 + 2), y[k] + PH + (p.gen === 0 ? LH * .3 : -10)]; if (hi[k]) { m2 = [x[k], y[k] + PH + LH + 24]; var m1 = [x[k], m2[1] + (a[1] - m2[1]) * .7]; pts = rise(a, m1, 10).concat([[x[k], (m1[1] + m2[1]) / 2], m2], bez(m2, [m2[0] + (end[0] - m2[0]) * .3, m2[1] - 7], [end[0], m2[1] - 2], end, 8).slice(1)); } else pts = rise(a, end, 16);
-      if (two || !more) limb(pts.concat(arch(end, k, s)), a[2], z[k], more ? w * 1.15 : 5.6, more ? w * .9 : 2.8, { kid: k }, .5); else limb(pts, a[2], z[k], w * 1.15, w * .95, { kid: k }, .5);
+    function foot(k) { return [footx(k), y[k] + PH + (A[k].gen === 0 ? LH * .3 : -10)]; } // where a branch turns up beside the name
+    function under(k, end) { var m = [x[k], y[k] + PH + LH + 24]; return [m].concat(bez(m, [m[0] + (end[0] - m[0]) * .3, m[1] - 7], [end[0], m[1] - 2], end, 8).slice(1)); } // on a phone: up under the name and round it
+    function leap(p, k) { return bez(p, [p[0], y[k] - 30], [x[k] - (x[k] - p[0]) * .2, y[k] - 36], [x[k], y[k] - 3], 14).slice(1); } // over the head of the one between
+    fams.forEach(function (f) { // the common stem of brothers and sisters, and the one point where it parts
+      var l = f.m, a = start(l[0]), w = Math.sqrt(l.reduce(function (s, k) { return s + Math.pow(kids[k].length ? bough(k) : 5.4, 2); }, 0)) * 1.06, ends = l.map(foot), n = l.length, q, zc = mean(l.map(function (k) { return z[k]; })), low = l.filter(function (k) { return k !== f.h; });
+      if (f.h == null) { var c = function (v) { return Math.max(-30, Math.min(30, v - a[0])); }; f.p = [a[0] + c(middle(f)), Math.max(a[1] - 24, Math.min(a[1] - 9, Math.max.apply(null, l.map(function (k) { return y[k] + PH + LH + (hi[k] ? STAG[A[k].gen] : 0) + bough(k) * .55 + (SMALL ? 9 : 1); }))))]; f.z = a[2] + (zc - a[2]) * .2; q = bez(a, [a[0], a[1] - 7], [f.p[0] - (f.p[0] - a[0]) * .3, f.p[1] + 8], f.p, 6); }
+      else { var fat = l.slice().sort(function (b, c) { return bough(c) - bough(b); })[0]; f.p = f.h < 0 ? [n > 2 || bough(l[0]) === bough(l[1]) ? (ends[f.i][0] + ends[f.i + 1][0]) / 2 : foot(fat)[0], (ends[f.i][1] + ends[f.i + 1][1]) / 2] : [x[f.h], mean(low.map(function (k) { return y[k]; })) + PH - 10]; f.z = zc; q = rise(a, f.p, 16); }
+      limb(q, a[2], f.z, w * 1.08, w * .94, { stem: l }, .4); bits[knot(f.p, f.z, w * 1.04)].stem = l; l.forEach(function (k) { f[k] = 1; });
+    });
+    A.forEach(function (p, k) { // from the parents, or from where the common stem parts
+      if (!above(k)) return; var u = unit[of[k]], f = fams.filter(function (f) { return f[k]; })[0], a = f ? f.p.concat(f.z) : start(k), w = bough(k), two = u.m.length > 1, more = kids[k].length, end = foot(k), pts, j = J[u.id], over = f && f.h < 0 && (f.m.indexOf(k) < f.i || f.m.indexOf(k) > f.i + 1);
+      if (f && f.h != null && k !== f.h) end = a.slice(0, 2);
+      if (f && f.h != null) pts = k === f.h ? [end = a.slice(0, 2)].concat(under(k, foot(k))) : [end]; else if (hi[k]) { var m1 = [x[k], y[k] + PH + LH + 24]; m1[1] += (a[1] - m1[1]) * .7; pts = rise(a, m1, 10).concat([[x[k], (m1[1] + y[k] + PH + LH + 24) / 2]], under(k, end)); } else pts = rise(a, end, 16);
+      end = pts[pts.length - 1]; if (two || !more) limb(pts.concat(over ? leap(end, k) : arch(end, k, way[k])), a[2], z[k], more ? w * 1.15 : 5.6, more ? w * .9 : 2.8, { kid: k }, f ? .25 : .5); else limb(pts, a[2], z[k], w * 1.15, w * .95, { kid: k }, f ? .25 : .5);
       if (two) limb(hop(k, j), z[k], jz[u.id], more ? w * .9 : 3.4, more ? w * .86 : 3, { tail: k }); else if (more) limb(bez(end, [end[0], end[1] - 14], [j[0], j[1] + 14], j, 5), z[k], jz[u.id], w * .95, w * .86, { tail: k });
     });
     unit.forEach(function (u) { // short spurs for those who do not hang on a branch of their own
@@ -332,7 +371,7 @@
       l.q.forEach(function (q, j) {
         if (!j || l.x.some(function (v) { return Math.abs(l.s[j] - v) < 58; })) return; var p = l.q[j - 1], h = Math.hypot(q[0] - p[0], q[1] - p[1]), a = Math.atan2(q[1] - p[1], q[0] - p[0]), d = l.deep(j); len += h; run += h;
         if (end && j > last - 8) { [0, .5].forEach(function (f, g) { var o = Math.sin(a - 1.57) < 0 ? -1 : 1; [o, o, -o].forEach(function (e, m) { if (rnd(s + j * 9 + m + g * 40) < (m > 1 ? .7 : .12)) return; sprout([p[0] + h * f * Math.cos(a), p[1] + h * f * Math.sin(a)], d - m * 2, a + e * (.35 + 1.2 * rnd(s + j * 5 + m + g * 7)), 13 + 9 * rnd(s + j * 3 + m + g * 11), s + j * 11 + m + g * 60, own); }); }); return; }
-        if (len < (l.info.trunk ? 26 : 15) || l.info.trunk && j < 8 || l.info.tail != null) return; len = 0;
+        if (len < (l.info.trunk ? 26 : 15) || l.info.trunk && j < 8 || l.info.tail != null || l.info.stem && l.s[last] < 50) return; len = 0;
         [1, -1].forEach(function (e, m) { var r = rnd(s + j * 7 + m), at = [q[0] + Math.cos(a + e * 1.57) * l.w * .35, q[1] + Math.sin(a + e * 1.57) * l.w * .35]; if (r < .3) return; if (r > .62) sprig(at, d, a + e * (.75 + .4 * rnd(s + j * 5 + m)), 20 + 16 * rnd(s + j * 3 + m), s + j * 11 + m, own); else sprout(at, d, a + e * (.7 + .5 * rnd(s + j * 5 + m)), 14 + 6 * rnd(s + j * 3 + m), s + j * 11 + m, own); });
       });
     });
@@ -354,9 +393,6 @@
   })();
 
   hung.forEach(bare0);
-  woods.forEach(function (w) { // the line that is lit: a branch out of the trunk comes up from the ground in one curve
-    w.way = w.p; if (!bits[w.n].trunk) return; var a = w.p[0], b = w.p[Math.min(5, w.p.length - 1)], l = []; for (var i = 0; i < 9; i++) { var t = i / 9, u = 1 - t; l.push([0, 1, 2].map(function (c) { return u * u * [a[0] * .3, 5, 0][c] + 2 * u * t * [a[0] * .5, a[1] * .95, a[2] * .5][c] + t * t * b[c]; })); } w.way = l.concat(w.p.slice(5));
-  });
 
   // ---- shaders
   var HEAD = "precision highp float;uniform vec3 uCam,uTgt;uniform vec2 uRes;uniform float uTan,uK,uPitch,uYaw,uDist,uFront;" +
@@ -372,12 +408,13 @@
   var FOG = "float f=smoothstep(uDist*.92,uDist*1.75,length(vP-uCam))*.72;";
   var pBg = prog("attribute vec2 a;void main(){gl_Position=vec4(a,.9999,1.);}", "void main(){gl_FragColor=vec4(bg(gl_FragCoord.xy),1.);}");
   var pMesh = prog("attribute vec3 aP,aN,aC;attribute vec4 aB;attribute float aH;uniform mat4 uVP;varying vec3 vP,vN,vC;varying vec4 vB;varying float vH;void main(){vP=aP;vN=aN;vC=aC;vB=aB;vH=aH;gl_Position=uVP*vec4(aP,1.);}",
-    "uniform vec3 uL;uniform float uAny,uThru,uFar;uniform vec2 uRear,uVeil;uniform float uWarm;varying vec3 vP,vN,vC;varying vec4 vB;varying float vH;" +
+    "uniform vec3 uL;uniform float uAny,uThru,uFar;uniform vec2 uRear,uVeil;varying vec3 vP,vN,vC;varying vec4 vB;varying float vH;" +
     "float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}" +
     "float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+o.yxx),f.x),mix(h3(i+o.xyx),h3(i+o.yyx),f.x),f.y),mix(mix(h3(i+o.xxy),h3(i+o.yxy),f.x),mix(h3(i+o.xyy),h3(i+o.yyy),f.x),f.y),f.z);}" +
+    "vec3 sun(vec3 c,float k){return mix(c,c*vec3(1.30,1.25,1.14)+vec3(.085,.070,.042),k);}" + // the branches and roots of the chosen person: the same bark, as if the sun fell on it
     "void main(){float al=uThru*(1.-max(uVeil.x*smoothstep(10.,48.,vP.y),uVeil.y));if(al<.02||vP.y<uFront||uThru<1.&&(vH>1.5||vP.y>-6.))discard;vec3 n=normalize(vN);float l=.56+.5*max(dot(n,uL),0.)+.12*n.y;vec3 c=vC*l;" +
     // bark: long streaks that follow the twist of the root; they fade out where they would be finer than a pixel
-    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uFar>.5&&vH>1.5||uFar>.5&&vH<-.5&&vP.y>9.)f=max(f,smoothstep(uRear.x,uRear.y,-dot(vP.xz,vec2(sin(uYaw),cos(uYaw))))*(1.-smoothstep(.5,.9,uPitch))*.8);if(uAny>.5&&vH>-.5){if(vH>1.5){if(vH<2.9)c=vB.w>0.?mix(c*1.06,vec3(1.,.68,.30)*(.5+.5*l),clamp(3.-vH,0.,1.)*uWarm):mix(c,vec3(1.,.52,.10)*(.6+.5*l),.85);if(vH>2.95)f=max(f,.76);}else if(vH>.5){float h=vH>1.1?smoothstep(-50.,-4.,vP.y):0.;c=mix(c,mix(vec3(1.,.985,.92),vec3(1.,.70,.28)*(.62+.5*l),h),mix(.78,.6,h));f*=.25;}else{float h=smoothstep(-40.,4.,vP.y),d=mix(.68,.52,h);c=mix(c,bgd(gl_FragCoord.xy,3.),d);f=max(f-d,0.)/(1.-d)*(1.-.85*h);}}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),al);}");
+    "if(vB.w>0.){float px=length(vP-uCam)*2.*uTan/uRes.y;vec3 q=vec3(vB.xy*2.6+20.,vB.z*.05);float a=ns(q),b=ns(vec3(vB.xy*8.+40.,vB.z*.13));c*=1.+vB.w*((a-.5)*.34+(b-.5)*.3*clamp(1.3-px*1.6,0.,1.)-.17*smoothstep(.6,1.,1.-abs(2.*ns(vec3(vB.xy*5.+60.,vB.z*.045))-1.))*clamp(1.2-px*2.,0.,1.));}" + FOG + "if(uFar>.5&&vH>1.5||uFar>.5&&vH<-.5&&vP.y>9.)f=max(f,smoothstep(uRear.x,uRear.y,-dot(vP.xz,vec2(sin(uYaw),cos(uYaw))))*(1.-smoothstep(.5,.9,uPitch))*.8);if(uAny>.5&&vH>-.5){if(vH>1.5){if(vH<2.9)c=vB.w>0.?sun(c,clamp(3.-vH,0.,1.)):mix(c,vec3(1.,.52,.10)*(.6+.5*l),.85);if(vH>2.95)f=max(f,.76);}else if(vH>.5){c=sun(c,1.);f*=.25;}else{float h=smoothstep(-40.,4.,vP.y),d=mix(.68,.52,h);c=mix(c,bgd(gl_FragCoord.xy,3.),d);f=max(f-d,0.)/(1.-d)*(1.-.85*h);}}gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),al);}");
   var pFlat = prog("attribute vec3 aP;uniform mat4 uVP;uniform float uY;varying vec3 vP;void main(){vP=vec3(aP.x,aP.y+uY,aP.z);gl_Position=uVP*vec4(vP,1.);}", "uniform vec4 uC;varying vec3 vP;void main(){float f=smoothstep(uDist*.9,uDist*2.2,length(vP-uCam));gl_FragColor=vec4(uC.rgb,uC.a*(1.-f*.8));}");
   var pDot = prog("attribute vec3 aP,aC;attribute float aS,aH;uniform mat4 uVP;uniform float uPx;varying vec3 vC,vP;varying float vH;void main(){vP=aP;vC=aC;vH=aH;gl_Position=uVP*vec4(aP,1.);gl_PointSize=max(2.5,aS*uPx/gl_Position.w)*(1.+max(aH,0.)*.5);}",
     "uniform float uAny;varying vec3 vC,vP;varying float vH;void main(){if(vP.y<uFront)discard;vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;" + FOG + "if(uAny>.5&&vH>-.5)f=vH>.5?0.:max(f,.6);vec3 c=vH>.5?vec3(1.,.985,.92):vC*(1.12-.32*r);gl_FragColor=vec4(mix(c,bg(gl_FragCoord.xy),f),1.-smoothstep(.75,1.,r));}");
@@ -412,7 +449,7 @@
     setCam(); gl.viewport(0, 0, W * dpr, H * dpr); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); common(pBg); attr(pBg, "a", bQ, 2); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); common(pMesh); var ly = cam.yaw + .75, L = norm([Math.sin(ly) * .75, .72, Math.cos(ly) * .75]); gl.uniform3f(pMesh.u("uL"), L[0], L[1], L[2]); gl.uniform1f(pMesh.u("uThru"), 1);
     var veil = veils(), far = veil[0] + veil[1] > 0; function mesh(k, n, a, b) { gl.uniform2f(pMesh.u("uVeil"), a, b); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, k * 4); }
-    function skins() { attr(pMesh, "aP", bV, 3); attr(pMesh, "aN", bN, 3); attr(pMesh, "aC", bC, 3); attr(pMesh, "aB", bB, 4); attr(pMesh, "aH", bH, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.uniform3f(pMesh.u("uL"), L[0], L[1], L[2]); gl.uniform1f(pMesh.u("uThru"), 1); gl.uniform1f(pMesh.u("uWarm"), .5); }
+    function skins() { attr(pMesh, "aP", bV, 3); attr(pMesh, "aN", bN, 3); attr(pMesh, "aC", bC, 3); attr(pMesh, "aB", bB, 4); attr(pMesh, "aH", bH, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.uniform3f(pMesh.u("uL"), L[0], L[1], L[2]); gl.uniform1f(pMesh.u("uThru"), 1); }
     skins(); mesh(0, F3[0].length + (far ? 0 : F3[1].length + F3[2].length), 0, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     // under the ground the chosen line shines through the roots in front of it
@@ -472,7 +509,7 @@
         if (i > 9) { e = [Math.max(b[0] + 4, Math.min(b[2] - 4, o.x)), Math.max(b[1], Math.min(b[3], o.y))]; a = Math.hypot(e[0] - o.x, e[1] - o.y) || 1; e = [o.x + (e[0] - o.x) / a * o.r * 6, o.y + (e[1] - o.y) / a * o.r * 8, e[0], e[1]]; for (u = .1; u < 1; u += .15) { v = [e[0] + (e[2] - e[0]) * u, e[1] + (e[3] - e[1]) * u]; if (hits([v[0] - 2, v[1] - 2, v[0] + 2, v[1] + 2], o.k)) return false; } o.line = e; }
         o.at = q; o.b = b; seat[o.k] = i; used.push(b); tags.push([[b[0] - 2, b[1] - 3, b[2] + 2, b[3] + 3], NP + o.k]); return true;
       }
-      if (keep) { if (seat[o.k] != null && o.was) test(seat[o.k]); return; } if (test(0) || force || seat[o.k] && test(seat[o.k])) return; for (var i = 1, last = few || Math.abs(Math.sin(cam.yaw)) < .08 ? 10 : 90; i < last; i++) if (test(i)) return;
+      if (keep) { if (seat[o.k] != null && o.was) test(seat[o.k]); return; } if (test(0) || force || seat[o.k] && test(seat[o.k])) return; for (var i = 1, last = few || Math.abs(Math.sin(cam.yaw)) < .08 && !(fixed && o.on) ? 10 : 90; i < last; i++) if (test(i)) return;
     }
     function gapTo(o, b) { return Math.hypot(Math.max(b[0] - o.x, 0, o.x - b[2]), Math.max(b[1] - o.y, 0, o.y - b[3])); } function nearer(o, b) { var g = gapTo(o, b) + 5; return own.some(function (u) { return u[4] !== o.k && gapTo(u[5], b) < g; }); }
     function hidden(o) { return own.some(function (u) { return u[4] !== o.k && u[5].w < o.w - 4 && Math.abs(u[5].x - o.x) < o.r * 5 && Math.abs(u[5].y - o.y) < o.r * 9; }); } // its pear is behind another one
@@ -490,7 +527,6 @@
       g2.lineCap = "round"; [["rgba(232,242,238,.6)", lit ? 4.6 : 2.8], ["#2F6B3A", lit ? 2.2 : 1.25]].forEach(function (l, i) { g2.globalAlpha = al * (i || lit ? 1 : .45); g2.strokeStyle = l[0]; g2.lineWidth = l[1]; g2.setLineDash(lit ? [] : [3, 4]); g2.stroke(); }); g2.setLineDash([]);
       var e = proj(h.l[h.l.length - 1]); if (e && !stop(e[0], e[1] - 2)) { g2.fillStyle = "#2F6B3A"; g2.beginPath(); g2.arc(e[0], e[1], lit ? 3.2 : 2.2, 0, 7); g2.fill(); } g2.globalAlpha = 1;
     });
-    if (path && !night) glow(path, clear);
     // a name that has to change its place glides there, a new one fades in
     shots++; show1.forEach(function (o) {
       var x = (o.b[0] + o.b[2]) / 2 - o.x, y = (o.b[1] + o.b[3]) / 2 - o.y, s = drift[o.k]; if (!s || s[2] !== shots - 1) s = [x, y, 0, 0]; s = drift[o.k] = [s[0] + (x - s[0]) * glide, s[1] + (y - s[1]) * glide, shots, s[3] + (1 - s[3]) * glide]; o.in = s[3]; if (o.in < .97) dirty = true; else o.in = 1; o.sx = s[0] - x; o.sy = s[1] - y; if (Math.abs(o.sx) + Math.abs(o.sy) > .4) dirty = true; else o.sx = o.sy = 0;
@@ -498,13 +534,6 @@
     show1.forEach(function (o) { if (!o.line) return; var l = o.line; [["rgba(226,238,243,.9)", 3], ["#14301D", 1]].forEach(function (c, i) { g2.globalAlpha = Math.max(0, 1 - o.far * 1.2) * clear * o.in * (i ? .75 : .8); g2.strokeStyle = c[0]; g2.lineWidth = c[1]; g2.beginPath(); g2.moveTo(l[0], l[1]); g2.lineTo(l[2] + o.sx, l[3] + o.sy); g2.stroke(); }); g2.globalAlpha = 1; });
     g2.textBaseline = "middle"; show1.forEach(function (o) { var p = A[o.k], c = o.at, al = Math.max(o.me ? 1 : 0, 1 - o.far * 1.2) * clear * o.in, col = p.dead ? "#66553A" : "#14301D"; g2.textAlign = c[0]; g2.font = (o.me ? "700 " : "400 ") + o.f; text[o.k].forEach(function (s, i) { halo(s, c[1] + o.sx, c[2] + o.sy + i * lh, col, al); }); if (o.yr) { g2.font = "400 " + (o.z - 1.5) + 'px "Clear Sans",sans-serif'; halo(o.yr, c[1] + o.sx, c[2] + o.sy + text[o.k].length * lh, col, al * .9); } });
     g2.textAlign = "left"; signs.forEach(function (f) { f(); });
-  }
-  // the way that is lit: a bright line inside the bark, broad for the direct line, narrow for partner, brothers and sisters
-  function glow(path, clear) {
-    g2.lineCap = g2.lineJoin = "round"; [0, 1].forEach(function (top) { woods.forEach(function (w) {
-      var v = path[wid(w.n)]; if (!(v < 2.9)) return; var weak = v > 2.2, last = null; g2.strokeStyle = top ? weak ? "#FFD88C" : "#FFC247" : "rgba(196,84,14,.92)"; g2.globalAlpha = clear * (weak ? .8 : 1);
-      w.way.forEach(function (p, i) { var q = proj(p); if (!q) { last = null; return; } var r = w.r[Math.min(i, w.r.length - 1)] * scale(q[2]), n = weak ? Math.max(1.1, Math.min(2, r * .4)) : Math.max(1.7, Math.min(4.6, r * .62)); if (last) { g2.lineWidth = top ? n : n + (weak ? 1.4 : 2.6); g2.beginPath(); g2.moveTo(last[0], last[1]); g2.lineTo(q[0], q[1]); g2.stroke(); } last = q; });
-    }); }); g2.globalAlpha = 1;
   }
   // from above every town gets a list of its people next to the tree, household by household, with one line to its mark
   function lists(Q, used, path) {
@@ -553,8 +582,9 @@
     function onward(c) { var v = 9; kidsOf(c).forEach(function (q) { if (e[q]) v = Math.min(v, Math.max(e[c], e[q])); }); if (i >= NP && A[c].partner != null && e[A[c].partner] && (c === i - NP || A[c].partner === i - NP)) v = Math.min(v, 2); return v; }
     bits.forEach(function (b, n) {
       if (b.kid != null && e[b.kid] && (A[b.kid].parents.some(function (q) { return e[q]; }))) on(n, e[b.kid]);
+      if (b.stem) b.stem.forEach(function (c) { if (e[c] && A[c].parents.some(function (q) { return e[q]; })) on(n, e[c]); });
       var c = b.tail != null ? b.tail : b.spur; if (c != null && e[c] && onward(c) < 9) on(n, onward(c));
-      if (b.trunk) { var m = b.to != null ? [b.to] : b.trunk; if (m.some(function (c) { return e[c] && rooted(c); }) || b.to == null && A.some(function (p, c) { return e[c] && rooted(c) && p.parents.some(function (q) { return m.indexOf(q) >= 0; }); })) { on(n, 1); s[wid(0)] = 2.6; } }
+      if (b.trunk) { var m = b.to != null ? [b.to] : b.trunk; if (m.some(function (c) { return e[c] && rooted(c); }) || b.to == null && A.some(function (p, c) { return e[c] && rooted(c) && p.parents.some(function (q) { return m.indexOf(q) >= 0; }); })) { on(n, 1); s[wid(0)] = 2.2; } }
     });
     bits.forEach(function (b, n) { if (b.knot && b.at) { var v = 9; b.at.forEach(function (c) { if (e[c]) v = Math.min(v, onward(c)); }); if (v < 9) on(n, v); } }); bits.forEach(function (b, n) { if (b.leaf != null && s[wid(b.leaf)] < 2.9) s[wid(n)] = 2.9; }); return s;
   }
@@ -598,13 +628,15 @@
   function fly(i) { var p = pos[i], sh = W > 860 ? .1 : 0; turn(false); goal.yaw = near(cam.yaw, Math.atan2(p[0], p[2]) - .35 + sh); goal.pitch = .2; goal.dist = W > 860 ? 520 : 640; goal.x = p[0] * .6; goal.z = p[2] * .6; goal.y = p[1] + 26 - (W > 860 ? 0 : 95); lim(); wake(); }
   // the person and all their relatives in the picture, beside the card
   function flyUp(k) {
-    var l = Object.keys(kin(NP + k)).map(Number), wide = W > 860; if (!wide) l = l.filter(function (q) { return q === k || A[k].partner === q || A[k].parents.indexOf(q) >= 0 || A[q].parents.indexOf(k) >= 0 || A[q].parents.some(function (o) { return A[k].parents.indexOf(o) >= 0; }); }); var box = card.getBoundingClientRect(), R = wide ? [20, 76, W - 400, H - 120] : [6, 62, W - 6, Math.min(H - 60, box.top) - 8], f = H / 2 / Math.tan(FOV / 2), mx = 0, c; turn(false);
-    l.forEach(function (q) { mx += pos[NP + q][0] / l.length; }); c = { yaw: near(cam.yaw, Math.max(-.22, Math.min(.22, mx / 1500))), pitch: .04, x: 0, y: 200, z: 0, dist: 900 };
-    for (var n = 0; n < 24; n++) {
-      var sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), b = [1e9, 1e9, -1e9, -1e9]; l.forEach(function (q) { var v = pos[NP + q], X = v[0] - c.x, Y1 = v[1] - c.y, Z = v[2] - c.z, w = c.dist - (X * sy * cp + Y1 * sp + Z * cy * cp), x = (X * cy - Z * sy) * f / w, y = -(Y1 * cp - (X * sy + Z * cy) * sp) * f / w, g = f / w; b = [Math.min(b[0], x - 44), Math.min(b[1], y - 26 * g), Math.max(b[2], x + 44), Math.max(b[3], y + 14 * g + 48)]; });
+    var l = Object.keys(kin(NP + k)).map(Number), wide = W > 860; if (!wide) l = l.filter(function (q) { return q === k || A[k].partner === q || A[k].parents.indexOf(q) >= 0 || A[q].parents.indexOf(k) >= 0 || A[q].parents.some(function (o) { return A[k].parents.indexOf(o) >= 0; }); }); var box = card.getBoundingClientRect(), R = wide ? [20, 76, W - 400, H - 120] : [6, 62, W - 6, Math.min(H - 60, box.top) - 8], f = H / 2 / Math.tan(FOV / 2), mx = 0, c, best = 1e9; turn(false);
+    l.forEach(function (q) { mx += pos[NP + q][0] / l.length; }); [1, .7, .4, 0, -.4, -.8].forEach(function (t, i) { // a little from the side the person is on, but so that no relative hangs behind another one
+      var a = aim(near(cam.yaw, t * Math.max(-.22, Math.min(.22, mx / 1500)))), v = i * .15; l.forEach(function (q, m) { l.forEach(function (o, n) { if (n < m && Math.abs(a.p[q][1] - a.p[o][1]) < 24 * a.p[q][2]) v += 4 * Math.pow(Math.max(0, 1 - Math.abs(a.p[q][0] - a.p[o][0]) / 66), 2); }); }); if (v < best) { best = v; c = a; }
+    });
+    delete c.p; c.dist = Math.max(300, c.dist - bulge(c.yaw, c.y)); for (var q in c) goal[q] = c[q]; lim(); deep = Math.min(24, goal.y - 30); wake();
+    function aim(yaw) { var c = { yaw: yaw, pitch: .04, x: 0, y: 200, z: 0, dist: 900, p: {} }; for (var n = 0; n < 24; n++) {
+      var sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), b = [1e9, 1e9, -1e9, -1e9]; l.forEach(function (q) { var v = pos[NP + q], X = v[0] - c.x, Y1 = v[1] - c.y, Z = v[2] - c.z, w = c.dist - (X * sy * cp + Y1 * sp + Z * cy * cp), x = (X * cy - Z * sy) * f / w, y = -(Y1 * cp - (X * sy + Z * cy) * sp) * f / w, g = f / w; c.p[q] = [x, y, g]; b = [Math.min(b[0], x - 44), Math.min(b[1], y - 38 * g), Math.max(b[2], x + 44), Math.max(b[3], y + 14 * g + 48)]; });
       var u = c.dist / f, dx = ((b[0] + b[2]) / 2 - ((R[0] + R[2]) / 2 - W / 2)) * u; c.x += dx * cy; c.z -= dx * sy; c.y -= ((b[1] + b[3]) / 2 - ((R[1] + R[3]) / 2 - H / 2)) * u; c.dist = Math.max(wide ? 430 : whole().dist * .8, c.dist * Math.pow(Math.max((b[2] - b[0]) / (R[2] - R[0]), (b[3] - b[1]) / (R[3] - R[1])), .7));
-    }
-    c.dist = Math.max(300, c.dist - bulge(c.yaw, c.y)); for (var q in c) goal[q] = c[q]; lim(); deep = Math.min(24, goal.y - 30); wake();
+    } return c; }
   }
   function home() { var w = whole(); free(); deep = 24; goal.x = w.x; goal.yaw = near(cam.yaw, 0); goal.pitch = w.pitch; goal.dist = w.dist; goal.y = w.y; wake(); }
   function free() { goal.x = goal.z = 0; }
