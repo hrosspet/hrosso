@@ -133,7 +133,7 @@ HEADS_YEARS_CS = {"born 1833": "narozen 1833", "first seen 1780": "poprvé 1780"
 
 NAMES = [  # year, spelling, place EN, place CS
 ("1715", "Hruſofski", "tax list, Lazy", "daňový soupis, Lazy"), ("1728", "Hrušovský", "wedding, Lazy", "svatba, Lazy"), ("1757", "Hrušo", "burial, Vidrná", "pohřeb, Vydrná"),
-("1785", "Hroßo", "baptism, Bytča", "křest, Bytča"), ("1833", "Hrosso", "baptism, Jacovce", "křest, Jacovce"), ("2026", "Hroššo", "this website", "tato stránka")]
+("1785", "Hroßo", "baptism, Bytča", "křest, Bytča"), ("1833", "Hrosso", "baptism, Jacovce", "křest, Jacovce"), ("1920–1999", "Hroššo", "Július, and all of us since", "Július a my všichni po něm")]
 
 T = {
 "en": dict(
