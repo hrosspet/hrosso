@@ -82,7 +82,7 @@ NAMES = ["daňový súpis, Lazy", "svadba, Lazy", "pohreb, Vydrná", "krst, Byt�
 T = dict(
  lang="sk", own_name="Slovensky", title="Hroššo: obyčajná rodina, alebo dynastia?",
  desc="Hruška, ktorá má namiesto koreňov {n} predkov: sedliakov, mlynárov, kováčov a richtárov zo Slovenska a z Čiech až do 16. storočia.",
- nav=[("roots","Korene"),("house","Rod"),("name","Meno"),("realm","Ríša"),("sources","Pramene")], nav_tree="Preskúmať strom", nav_names="Všetky mená", skip="Preskočiť na obsah", home="Domov",
+ nav=[("roots","Korene"),("house","Rod"),("name","Meno"),("realm","Kraj"),("sources","Pramene")], nav_tree="Preskúmať strom", nav_names="Všetky mená", skip="Preskočiť na obsah", home="Domov",
  lead="Obyčajná rodina, alebo dynastia?",
  intro="Rodokmeň Hroššovcov a rodín, z ktorých pochádzajú. Je v ňom {n} predkov od 16. storočia, najmä sedliakov, chalupníkov a nádenníkov zo slovenských a českých dedín. Vychádza z matrík, pozemkových kníh, sčítaní ľudu a z toho, čo sa v rodine rozpráva.",
  hero_link="Pozrieť sa, kto je kto v strome",
@@ -96,7 +96,7 @@ T = dict(
  song=(), song_src="Slovenská ľudová pieseň",
  name_h="Ako sa píše hruška", name_p1="Hrušov je dedina pomenovaná podľa hrušiek a Hrušovský je človek odtiaľ. Farári písali, čo počuli, a z dlhšieho mena mohlo postupne vzniknúť Hroššo.",
  name_p2="Je to jedno z možných vysvetlení, nie dokázané. Písmeno, ktoré v prvom tvare vyzerá ako f, je staré dlhé s. Žiadny záznam neukazuje našu vlastnú líniu pod dlhým aj krátkym menom.",
- realm_h="Ríša", realm_p="Posúvajte rok a uvidíte, kde predkovia žili. Takmer všetci boli z dedín a väčšina tých rodín sa nikdy nestretla.", realm_out="V roku {y} žilo {n} predkov, asi v {v} obciach.", realm_play="Prehrať od roku {first}", realm_pause="Zastaviť", realm_year="Rok",
+ realm_h="Kraj", realm_p="Posúvajte rok a uvidíte, kde predkovia žili. Takmer všetci boli z dedín a väčšina tých rodín sa nikdy nestretla.", realm_out="V roku {y} žilo {n} predkov, asi v {v} obciach.", realm_play="Prehrať od roku {first}", realm_pause="Zastaviť", realm_year="Rok",
  realm_note="Žltou farbou sú označení Hroššovci. Kde obec nepoznáme, stojí človek v obci svojho dieťaťa. Roky narodenia a úmrtia sú sčasti odhadnuté.",
  src_h="Odkiaľ to vieme", src=["Každý človek tu pochádza z matriky, sčítania ľudu, pozemkovej knihy, rodinného dokumentu alebo miestami z internetového rodokmeňa inej rodiny. Plné korene sú väzby, o ktorých nemáme dôvod pochybovať. Čiarkované sú pravdepodobné alebo možné a dôvody máme zapísané.",
   "Matriky sme čítali v internetových zbierkach oblastných archívov v Plzni (Porta fontium), Prahe a Zámrsku a na FamilySearch, kde sú aj slovenské a juhočeské knihy. Pozemkové knihy patrili panstvu plaského kláštora.",
