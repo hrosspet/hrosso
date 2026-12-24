@@ -22,7 +22,7 @@
   // ---- who stands where
   C.order = function () { // rows of couples and singles, youngest row = 0, in the order with the fewest crossing branches
     var P = this.P, self = this, unit = [], of = [], rows = [];
-    P.forEach(function (p, i) { if (of[i] != null) return; var m = p.partner != null && P[p.partner] && of[p.partner] == null ? [i, p.partner] : [i]; m.forEach(function (k) { of[k] = unit.length; }); unit.push({ m: m, g: p.gen, id: unit.length }); });
+    P.forEach(function (p, i) { if (of[i] != null) return; var q = p.partner != null ? p.partner : p.co, m = q != null && P[q] && of[q] == null ? [i, q] : [i]; m.forEach(function (k) { of[k] = unit.length; }); unit.push({ m: m, g: p.gen, id: unit.length }); });
     for (var g = 0; g < 5; g++) rows[g] = unit.filter(function (u) { return u.g === g; });
     unit.forEach(function (u) { var r = []; u.m.forEach(function (k) { P[k].roots.forEach(function (q) { r.push(self.rx[q]); }); }); u.r = r.length ? mean(r) : null; });
     var base = rows[3].length ? 3 : rows[4].length ? 4 : 2, now = [], pos;

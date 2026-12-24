@@ -168,7 +168,7 @@
 
     // ---- who stands beside whom: couples and singles, the rows in the order with the fewest crossing branches, and where that leaves a choice from west to east
     var unit = [], of = [], rows = [[], [], [], [], []], now = [], at = [], best = 1e9, keep = [];
-    A.forEach(function (p, i) { if (of[i] != null) return; var m = p.partner != null && of[p.partner] == null ? [i, p.partner] : [i], l = []; m.forEach(function (k) { of[k] = unit.length; folk(k).forEach(function (c) { if (where(c)) l.push(TOWN[where(c)][0] / 1000); }); }); unit.push({ m: m, g: Math.min(4, p.gen), id: unit.length, r: l.length ? mean(l) : AX / 1000 }); });
+    A.forEach(function (p, i) { if (of[i] != null) return; var o = p.partner != null ? p.partner : p.co, m = o != null && of[o] == null ? [i, o] : [i], l = []; m.forEach(function (k) { of[k] = unit.length; folk(k).forEach(function (c) { if (where(c)) l.push(TOWN[where(c)][0] / 1000); }); }); unit.push({ m: m, g: Math.min(4, p.gen), id: unit.length, r: l.length ? mean(l) : AX / 1000 }); });
     unit.forEach(function (u) { rows[u.g].push(u); }); var base = rows[3].length ? 3 : rows[4].length ? 4 : 2;
     function put(row) { var n = 0; row.forEach(function (u) { u.m.forEach(function (k) { at[k] = n++; }); n += .5; }); }
     function from(k) { var q = A[k].parents.filter(function (o) { return at[o] != null; }); return q.length ? mean(q.map(function (o) { return at[o]; })) : null; }
@@ -195,7 +195,7 @@
       var n = 0, j = i; if (!SMALL) { hi[k] = 0; return; } while (j > 0 && kin2(line0[j - 1], k)) { j--; n++; } j = i; while (j < line0.length - 1 && kin2(line0[j + 1], k)) j++; var all = n + 1 + j - i; hi[k] = high = all > 3 ? 0 : all === 3 ? n % 2 : 1 - high;
     }); if (SMALL) rows[1].forEach(function (u) { var h = u.m.some(function (k) { return kids[k].length; }) ? 1 : 0; u.m.forEach(function (k) { hi[k] = h; }); });
     function gap(row, a, b, same) { var n = (way[a] === 1 ? 1 : 0) + (way[b] === -1 ? 1 : 0), one = stemOf[a] != null && stemOf[a] === stemOf[b]; if (row === 0 && !hi[a] === !hi[b]) return W0[a] / 2 + W0[b] / 2 + (one ? n > 1 ? 24 : 18 : Math.max(18, 8 + 12 * n)); if (row === 0) { var t = hi[a] ? a : b, l = hi[a] ? b : a; return Math.max(W0[t] / 2 + 25, W0[l] / 2 + 12); } if (row === 1 && !same && !hi[a] !== !hi[b]) { t = hi[a] ? a : b; l = hi[a] ? b : a; return Math.max(W0[l] / 2 + bough(t) + 20, W0[t] / 2 + 18 + bough(t)); } return W0[a] / 2 + W0[b] / 2 + (same ? (SMALL ? 18 : 10) + (above(a) && above(b) ? 0 : above(a) || above(b) ? limbed(a, b) : bough(a) + 42) : (row > 2 ? 24 : SMALL ? 44 : 20) + Math.max(bough(a), bough(b)) + .7 * Math.min(bough(a), bough(b)) + (n > 1 && !one && kin2(a, b) ? 16 : 0)); }
-    function limbed(a, b) { var o = above(a) ? b : a; return A[o].roots.length ? bough(a) + 10 : 0; } // both have a branch of their own: one of them runs between the two
+    function limbed(a, b) { var o = above(a) ? b : a; return A[o].roots.length || (o === b ? way[a] === 1 : way[b] === -1) ? bough(a) + 10 : 0; } // a branch runs between the two: both have one of their own, or it comes up on the inner side
     function set(u) { x[u.m[0]] = u.x - u.w / 2; if (u.m.length > 1) x[u.m[1]] = u.x + u.w / 2; }
     rows.forEach(function (r, g) { r.forEach(function (u, i) { u.w = u.m.length > 1 ? gap(g, u.m[0], u.m[1], true) : 0; u.x = i * 100 - r.length * 50; set(u); }); });
     function px(i) { return mean(A[i].parents.map(function (q) { return x[q]; })); }
@@ -226,6 +226,7 @@
         fams.push(f); if (f.h != null) l.forEach(function (c) { stemOf[c] = f; });
       });
       if (!SMALL) order.forEach(function (b, i) { var a = order[i - 1]; if (!i || !above(a) || !above(b) || stemOf[a] || stemOf[b] || kin2(a, b) || !A[a].parents.some(function (q) { return A[b].parents.indexOf(q) >= 0; }) || kids[a].concat(kids[b]).length || brood(a).length + brood(b).length > 2) return; way[a] = 1; way[b] = -1; stemOf[a] = stemOf[b] = i; }); // half-siblings: each a branch of their own, side by side between the two
+      rows.forEach(function (r, g) { r.forEach(function (u) { if (u.m.length > 1) u.w = gap(g, u.m[0], u.m[1], true); }); });
     }
     function footx(k) { return x[k] + way[k] * (side(k) + bough(k) * .6 + 2); } function middle(f) { var n = f.m.length - 1; return (footx(f.m[Math.floor(n / 2)]) + footx(f.m[Math.ceil(n / 2)])) / 2; } // where the middle one of the branches comes up
     function relax(rounds) {
