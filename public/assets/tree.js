@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var D = window.FAM, U = window.UI, P = D.people, cv = document.getElementById("map"), R = new Roots(cv, D), W, H, dpr, S = 1, L = 0, T = 0, sel = null, hover = null, card = document.getElementById("card"), q = document.getElementById("q"), list = document.getElementById("hits");
+  var D = window.FAM, U = window.UI, Z = window.THEME || {}, P = D.people, cv = document.getElementById("map"), R = new Roots(cv, D), W, H, dpr, S = 1, L = 0, T = 0, sel = null, hover = null, card = document.getElementById("card"), q = document.getElementById("q"), list = document.getElementById("hits");
   var parents = P.map(function () { return []; }); P.forEach(function (p, i) { p.c.forEach(function (c) { parents[c].push(i); }); });
   var order = P.map(function (p, i) { return i; }).sort(function (a, b) { return (P[b].L ? 1e4 : 0) + P[b].w - (P[a].L ? 1e4 : 0) - P[a].w; });
   var WX = Math.max(3600, P.length * 5.6), KY = 6.2, tales = window.TALES || {};
@@ -27,7 +27,7 @@
     tick = false; var v = { w: W, h: H, top: T, left: L, scale: S, dpr: dpr, first: first }, g = R.g, now = sel == null ? hover : sel, lit = light(now), k = S * C.K, gy = -T * S;
     v.moving = C.soft(v) && performance.now() - stir < 130; clearTimeout(rest); if (v.moving) rest = setTimeout(ask, 150);
     R.lit = lit && lit.down; R.mark = lit && lit.mark; R.cap = Math.max(4, 7 * S); R.draw(v);
-    if (gy > 0) { g.fillStyle = "#DCEAF0"; g.fillRect(0, 0, W, gy); }
+    if (gy > 0) { g.fillStyle = "#DCEAF0"; g.fillRect(0, 0, W, gy); if (Z.land) Z.land(g, W, (R.trunk - L) * S, gy, k); }
     C.draw(g, v, lit);
     if (gy > -20 && gy < H + 40) { // the ground line
       g.fillStyle = "#3F6E38"; for (var x = Math.floor(L / C.K / 2400) * 2400, z = Math.max(k, .3); (x * C.K - L) * S < W; x += 2400) { g.setTransform(dpr * k, 0, 0, dpr * z, (x * C.K - L) * S * dpr, gy * dpr); g.fill(blades); } g.setTransform(dpr, 0, 0, dpr, 0, 0);

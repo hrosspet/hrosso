@@ -1,7 +1,8 @@
 /* Draws the ancestors as roots. World units: x 0..1 across, y in years below the ground line. No libraries. */
 (function () {
   "use strict";
-  var LAYERS = [ // year at the top of the layer, colour. Humus, loam, clay, marl, slate, bedrock
+  var Z = window.THEME || {};                 // another look (folk.js)
+  var LAYERS = Z.layers || [ // year at the top of the layer, colour. Humus, loam, clay, marl, slate, bedrock
     [3000, "#2B2019"], [1868, "#47301F"], [1800, "#6B4326"], [1722, "#575040"], [1645, "#37424A"], [1572, "#232B31"]];
   var PEAR = [240, 210, 72], BARK = [143, 118, 80], ROOT = [236, 223, 190];
   function rnd(i) { var s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }
@@ -57,6 +58,7 @@
       for (var x = 0; x <= w + 24; x += 24) { var wx = x / scale + left; g.lineTo(x, (y + (n ? Math.sin(wx / 210 + n * 2.2) * 15 + Math.sin(wx / 67 + n) * 5 : 0) - top) * scale); }
       g.lineTo(w + 24, h + 80); g.fill();
       if (!n) return;
+      if (l[2]) { if (Z.print && l[2] > 1) Z.print(g, left, top, scale); return; }      // indigo cloth: no stones
       g.fillStyle = "rgba(255,246,220,.07)";
       for (var s = 0; s < 26; s++) {
         var a = rnd(n * 100 + s), b = rnd(n * 100 + s + 50), sx = ((a * 2600 - 400) - left) * scale, sy = (y + 26 + b * b * Math.min(900, ny - y - 60) - top) * scale, r = (4 + rnd(s + n * 7) * 13) * scale;
@@ -122,7 +124,7 @@
         var q = [spots[s][0] - 3, spots[s][1] - size * .62, spots[s][0] + w + 3, spots[s][1] + size * .62];
         if (q[2] > v.w - 4 || q[0] < 2) continue;
         if (used.some(function (u) { return q[0] < u[2] && q[2] > u[0] && q[1] < u[3] && q[3] > u[1]; })) continue;
-        used.push(q); g.strokeStyle = "rgba(32,25,20,.82)"; g.lineWidth = 4; g.strokeText(t + "  " + yr, spots[s][0], spots[s][1]);
+        used.push(q); g.strokeStyle = Z.halo ? Z.halo(p.y) : "rgba(32,25,20,.82)"; g.lineWidth = 4; g.strokeText(t + "  " + yr, spots[s][0], spots[s][1]);
         g.fillStyle = p.L ? mix(PEAR, PEAR, 0) : "#F3E9D2"; g.fillText(t, spots[s][0], spots[s][1]);
         var tw = g.measureText(t + "  ").width; g.globalAlpha = .75; g.fillText(yr, spots[s][0] + tw, spots[s][1]); g.globalAlpha = 1; return;
       }

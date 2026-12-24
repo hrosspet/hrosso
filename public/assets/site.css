@@ -1,6 +1,8 @@
 /* hrosso.com. Palette: April sky, pear leaf, ripe pear, and the soil under the tree, layer by layer. */
 @font-face{font-family:"Latin Modern";src:url(../fonts/lm-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Latin Modern";src:url(../fonts/lm-bold-slanted.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
 @font-face{font-family:"Clear Sans";src:url(../fonts/clearsans-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Clear Sans";src:url(../fonts/clearsans-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Clear Sans";src:url(../fonts/clearsans-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{--sky:#DCEAF0;--air:#F6F9F5;--ink:#17351F;--leaf:#3F6E38;--leaf2:#5C8A3E;--pear:#E3C643;--root:#EBDDBB;--soil:#2B2019;--rock:#232B31;
  --display:"Latin Modern",Georgia,serif;--text:"Clear Sans",system-ui,sans-serif;--gut:clamp(20px,5vw,88px)}
@@ -136,6 +138,12 @@ footer{background:var(--ink);color:#DDE8DC;padding:34px var(--gut);font-size:15p
 .z3{gap:8px}.z3 button{margin:0;min-width:0}.note3{position:fixed;left:18px;right:18px;top:90px;z-index:6}
 @media (hover:none){.help3 .t{display:inline}.help3 .m{display:none}}
 
+/* the crown keeps clear of the text beside it, and the motto stays inside the window */
+@media (min-width:861px) and (max-width:1439px){
+ .treebox{width:min(60vw,calc((100svh - 40px)*.62),660px,40.5vw);min-width:min(400px,40.5vw)}
+ .fallen{left:clamp(80%,calc(31vw + 50% - 11.5em - 20px),86%);width:min(11.5em,calc(31vw - 30% - 16px));bottom:max(3.2%,20px)}
+}
+@media (min-width:861px) and (max-width:1199px){.fallen{text-wrap:balance}}
 @media (max-width:860px){
  .intro3{display:none}.hud3{bottom:128px;right:12px;width:190px}.hud3 b{font-size:36px}.z3{left:12px;right:12px;bottom:70px;flex-wrap:nowrap}.z3 button{padding:0 11px;font-size:14.5px;height:42px}.left3{left:12px;bottom:14px}.left3 button{height:44px;padding:0 13px}.help3{display:none}
  .hero{display:block;padding-top:26px;min-height:0;padding-bottom:min(118vw,600px)}
@@ -152,3 +160,4 @@ footer{background:var(--ink);color:#DDE8DC;padding:34px var(--gut);font-size:15p
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 @media(min-width:861px){.hud3~.card{max-height:calc(100dvh - 276px)}}
+@media (max-width:389px){.fallen{width:calc(37.8vw - 12px);font-size:16px}}

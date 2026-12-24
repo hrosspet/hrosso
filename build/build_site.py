@@ -13,9 +13,14 @@ GROUND = CFG["build_year"] - 100
 def fonts():
     os.makedirs(f"{PUB}/fonts", exist_ok=True)
     uni = "U+0020-007E,U+00A0-017F,U+0192,U+01CD-01DC,U+2010-2015,U+2018-201F,U+2026,U+20AC,U+00D7"
-    for src, out in (("lmroman10-bold.otf", "lm-bold"), ("ClearSans-Regular.ttf", "clearsans-regular"), ("ClearSans-Bold.ttf", "clearsans-bold")):
+    for src, out in (("lmroman10-bold.otf", "lm-bold"), ("ClearSans-Regular.ttf", "clearsans-regular"), ("ClearSans-Italic.ttf", "clearsans-italic"), ("ClearSans-Bold.ttf", "clearsans-bold")):
         o = f"{PUB}/fonts/{out}.woff2"
         if not os.path.exists(o): subset.main([os.path.join(HERE, "fonts_src", src), f"--unicodes={uni}", "--flavor=woff2", "--layout-features=kern,liga,mark,mkmk,ccmp", f"--output-file={o}"])
+    o = f"{PUB}/fonts/lm-bold-slanted.woff2"      # the song
+    if not os.path.exists(o):
+        import tempfile, slant_font
+        with tempfile.TemporaryDirectory() as d:
+            slant_font.slant(os.path.join(HERE, "fonts_src", "lmroman10-bold.otf"), f"{d}/s.otf"); subset.main([f"{d}/s.otf", f"--unicodes={uni}", "--flavor=woff2", "--layout-features=kern,liga,mark,mkmk,ccmp", f"--output-file={o}"])
 
 def project(places):
     """lon/lat to the map's own flat picture"""
@@ -49,14 +54,14 @@ def earclip(r):
         else: break
     return out + r
 
-def shell(t, lang, body, title, desc, path, extra="", cls=""):
+def shell(t, lang, body, title, desc, path, extra="", cls="", folk=False):      # folk: with the motifs of folk.js
     root = "../" * (path.count("/")); alt = path[3:] if path.startswith("cs/") else "cs/" + path; can = lambda p: CFG["url"] + "/" + p.replace("index.html", "")
     return f'''<!DOCTYPE html>
 <html lang="{lang}"{f' class="{cls}"' if cls else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{can(path)}">
 <link rel="alternate" hreflang="{lang}" href="{can(path)}"><link rel="alternate" hreflang="{t["other"]}" href="{can(alt)}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{CFG["url"]}/assets/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-{'<meta name="robots" content="noindex">' if not CFG["search_engines"] else ""}<link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{root}assets/site.css">{extra}</head>
+{'<meta name="robots" content="noindex">' if not CFG["search_engines"] else ""}<link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{root}assets/site.css">{f'<link rel="stylesheet" href="{root}assets/folk.css"><script src="{root}assets/folk.js"></script>' if folk else ""}{extra}</head>
 <body{f' class="{cls}"' if cls else ""}>{body}</body></html>'''
 
 def main():
@@ -98,6 +103,8 @@ def main():
         nav = "".join(f'<a href="#{i}">{E(x)}</a>' for i, x in t["nav"]); treepage, namespage = "tree.html", "names.html"
         ui = dict(tree=treepage, hud=t["hud"], hud1=t["hud1"], open=t["open"], realm=t["realm_out"], play=f(t["realm_play"]), pause=t["realm_pause"])
         contact = f'<a class="btn" href="mailto:{E(mail)}">{E(f(t["contact_btn"]))}</a>' if mail else f'<b data-todo="contact">[{E("contact address: set it in build/config.json")}]</b>'
+        lines = lambda x: "".join(f"<span>{E(l)}</span>" for l in x)
+        song = f'<figure class="verse"><blockquote lang="sk">{lines(C.SONG)}</blockquote>{"<p>" + lines(t["song"]) + "</p>" if t["song"] else ""}<figcaption>{E(t["song_src"])}</figcaption></figure>'
         body = f'''<a class="skip" href="#house">{E(t["skip"])}</a>
 <header class="sky"><nav class="top" aria-label="{E(t["home"])}">{nav}<a class="push" href="roots3d.html">{E(C.T3[lang]["nav"])}</a><a href="{treepage}">{E(t["nav_tree"])}</a><a href="{namespage}">{E(t["nav_names"])}</a><a href="{other}" lang="{t["other"]}" hreflang="{t["other"]}">{E(t["other_name"])}</a></nav>
 <div class="hero"><div class="words"><h1>{wm}</h1><p class="lead">{E(t["lead"])}</p><p class="intro">{E(f(t["intro"]))}</p><p class="intro"><a href="{treepage}">{E(t["hero_link"])}</a></p></div>
@@ -106,7 +113,7 @@ def main():
 {plates}<div class="bottom"><h2>{E(t["bottom_h"])}</h2><p>{E(t["bottom"])}</p><p><a href="{treepage}">{E(t["nav_tree"])}</a></p></div><div class="tip" role="status"></div></div></section>
 <section class="house" id="house"><div>{A.arms().replace("ARMSLABEL", E(t["arms_label"]))}</div><div><h2>{E(t["house_h"])}</h2><p class="sub">{E(t["house_sub"])}</p><dl>{"".join(f"<dt>{E(a)}</dt><dd>{E(f(b, court=court()))}</dd>" for a, b in t["dl"])}</dl>
 <h3 class="heads">{E(t["heads_h"])}</h3><ol class="line"><li class="priv"><span>{E(t["heads_note"])}</span></li>{heads}<li class="pret"><span>{E(t["pretender"])}</span></li></ol></div></section>
-<section class="name" id="name"><h2>{E(t["name_h"])}</h2><div class="cols"><p>{E(t["name_p1"])}</p><p>{E(t["name_p2"])}</p></div><ol class="spell">{"".join(f"<li><small><b>{E(a)}</b>{E(c if en else d)}</small><strong>{E(b)}</strong></li>" for a, b, c, d in C.NAMES)}</ol></section>
+<section class="name" id="name"><h2>{E(t["name_h"])}</h2>{song}<div class="cols"><p>{E(t["name_p1"])}</p><p>{E(t["name_p2"])}</p></div><ol class="spell">{"".join(f"<li><small><b>{E(a)}</b>{E(c if en else d)}</small><strong>{E(b)}</strong></li>" for a, b, c, d in C.NAMES)}</ol></section>
 <section class="realm" id="realm"><div class="head"><div><h2>{E(t["realm_h"])}</h2><p style="margin-top:22px">{E(t["realm_p"])}</p></div><output id="realm-out" for="realm-year"></output></div>
 <div class="ctl"><button type="button" id="realm-play">{E(f(t["realm_play"]))}</button><label><span class="sr">{E(t["realm_year"])}</span><input type="range" id="realm-year" min="{first}" max="{GROUND-6}" value="1790"></label></div>
 <svg id="realm-map" viewBox="-6 -6 1012 {mh+12}" role="img" aria-label="{E(t["realm_h"])}">{land}<g class="dots"></g><g pointer-events="none">{towns}</g></svg><p class="fine">{E(t["realm_note"])}</p></section>
@@ -115,7 +122,7 @@ def main():
 <footer><p>{E(t["foot"])}</p><p>{E(t["foot_map"])}</p><p>{E(t["foot_fonts"])}</p></footer>
 <script>window.UI={json_(ui)}</script><script src="{up}assets/family.js"></script><script src="{up}assets/roots.js"></script><script src="{up}assets/home.js"></script>'''
         os.makedirs(f"{PUB}/{base}", exist_ok=True)
-        open(f"{PUB}/{base}index.html", "w").write(shell(t, lang, body, t["title"], f(t["desc"]), base + "index.html"))
+        open(f"{PUB}/{base}index.html", "w").write(shell(t, lang, body, t["title"], f(t["desc"]), base + "index.html", folk=True))
         # the full tree
         ui2 = dict(about=t["p_about"], born=t["p_born"], est=t["p_est"], died=t["p_died"], village=t["p_village"], trade=t["p_trade"], parents=t["p_parents"], child=t["p_child"], noparents=t["p_noparents"], private=t["p_private"], unproven=t["p_unproven"], unproven2=t["p_unproven2"], husband=t["p_husband"], nomaiden=t["p_nomaiden"], partner=t["p_partner"], children=t["p_children"], town=t["p_town"], dead=t["p_dead"], nee=t["p_nee"], siblings=t["p_siblings"], above=t["p_above"], close=t["close"], noresult=t["noresult"], trades={k: v[0 if en else 2] for k, v in C.TRADES.items()})
         tales = {key[s[0]]: [s[2], s[3]] if en else [s[4], s[5]] for s in st}
@@ -123,7 +130,7 @@ def main():
 <div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><form class="find" role="search"><label class="sr" for="q">{E(t["search"])}</label><input id="q" type="search" autocomplete="off" placeholder="{E(t["search"])}"><ul id="hits" hidden></ul></form><a href="roots3d.html">{E(C.T3[lang]["nav"])}</a><a class="names-l" href="{namespage}">{E(t["nav_names"])}</a></div>
 <p class="helpline">{E(t["tree_help"])}</p><div class="zoom"><button type="button" id="zout" aria-label="{E(t["zout"])}">−</button><button type="button" id="zin" aria-label="{E(t["zin"])}">+</button><button type="button" id="fit">{E(t["fit"])}</button></div><aside class="card" id="card" hidden aria-live="polite"></aside>
 <script>window.UI={json_(ui2)};window.TALES={json_(tales)}</script><script src="{up}assets/family.js"></script><script src="{up}assets/living.js"></script><script src="{up}assets/roots.js"></script><script src="{up}assets/crown.js"></script><script src="{up}assets/tree.js"></script>'''
-        open(f"{PUB}/{base}tree.html", "w").write(shell(t, lang, body, t["tree_title"] + ": Hroššo", f(t["desc"]), base + "tree.html", cls="full"))
+        open(f"{PUB}/{base}tree.html", "w").write(shell(t, lang, body, t["tree_title"] + ": Hroššo", f(t["desc"]), base + "tree.html", cls="full", folk=True))
         # the same roots in three dimensions
         def living(x): return re.sub(r"\{(.*?)\}", r'<span class="liv" hidden>\1</span>', E(x))    # {words} for people above the ground; roots3d.js shows them
         def always(x): return re.sub(r"\{.*?\}", "", x)
