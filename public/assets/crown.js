@@ -14,7 +14,8 @@
   function bez(a, b, c, d, n) { var o = []; for (var i = 0; i <= n; i++) { var t = i / n, u = 1 - t; o.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]); } return o; }
 
   function Crown(living, roots) { // living: window.LIVING or undefined; roots: x of every ancestor, 0..1
-    this.P = living ? living.people : []; this.n = this.P.length; this.rx = roots; this.K = 1.4; this.x0 = 0; this.boxes = []; this.cache = null;
+    this.P = living ? living.people.map(function (p) { return p.step ? Object.assign({}, p, { own: p.parents, parents: p.parents.concat(p.step) }) : p; }) : [];     // in the drawing a step-parent counts as a parent; own: the parents by birth, for the cards
+     this.n = this.P.length; this.rx = roots; this.K = 1.4; this.x0 = 0; this.boxes = []; this.cache = null;
     var P = this.P, kids = P.map(function () { return []; }); P.forEach(function (p, i) { p.parents.forEach(function (q) { kids[q].push(i); }); }); this.kids = kids;
   }
   var C = Crown.prototype;
