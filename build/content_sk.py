@@ -21,6 +21,8 @@ STORIES = {  # graph key: (title, text)
  "Do roku 1801 žili Hroššovci v Kolároviciach, horskej dedine pri Bytči. V roku 1804 už boli v Kuzmiciach, vzdušnou čiarou asi o 90 km južnejšie. O sťahovaní ani o jeho dôvode žiadny zápis nie je. Rodina si starú dedinu pamätala dvesto rokov a zabudla iba dátum."),
 "FG_KATERINA_GILKOVA": ("Vdova, ktorá si nechala gazdovstvo",
  "Pavel Gilek z Výhne zomrel v máji 1790 na suchoty. Jeho vdova Kateřina mala štyridsať rokov a doma deti. Keď sa v októbri znova vydávala, matrika ju zapísala ako gazdinú a nový muž sa prisťahoval na jej gazdovstvo. O rok neskôr sa jej dcéra Marie vydala za susedovho syna Floriána. Z nich pochádzame."),
+"RB_JAN_PAVEL_1730": ("Maliar z vedľajšej vetvy",
+ "Jan Pavel Rabas z mlyna Mozolín mal okrem iných detí synov Jana a Antonína. Antonín je náš predok. Pre Jana získal otec v roku 1786 Podhrázský mlyn pri Mladoticiach. Janov vnuk Josef sa stal mlynárom v Krušoviciach a tam sa mu v roku 1885 narodil syn Václav Rabas, neskorší maliar, ktorý maľoval hlavne krajinu okolo Krušovíc a Rakovníka. S našou Annou Rabasovou, narodenou v roku 1902, mal spoločného prapradeda."),
 "KC_JAN_PESIK_SR": ("Protestanti s povolením",
  "Pešíkovci a Němečkovci patrili k reformovanej cirkvi a u Ježkovcov k nej patrili muži. Tá bola v Čechách zakázaná až do roku 1781, keď ju povolil cisár Jozef II. Českí farári už žiadni neboli, a tak našu rodinu sobášili a krstili kazatelia z Uhorska."),
 "KC_VACLAV_ZANTOVSKY": ("Richtárov dom",
