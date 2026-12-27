@@ -52,7 +52,7 @@ STORIES = {  # graph key: (title, text)
 "RW_STEPAN_KRISTAL": ("Markéta a vojaci",
  "Počas tridsaťročnej vojny odišla Markéta Křístalová z Obory z domu. Keď si bratia v roku 1642 delili gazdovstvo, pisár zapísal, že išla medzi vojakov z vlastnej vôle, a tak o svoj podiel prišla. Viac o nej nevieme. Jej brat Štěpán na gazdovstve zostal a my sme pravdepodobne jeho potomkovia."),
 "RB_HAVEL": ("Traja bratia a jeden mlyn",
- "V roku 1610 zdedili mlyn traja bratia. Havel si ho nechal a matke a bratom vyplácal po 45 kôp grošov, spolu desať kôp ročne. Pozemková kniha zapisuje splátky až do roku 1623. Ich ovdovená matka si vzala Řehořa Rabasa a jeho meno zostalo mlynu a potom aj rodine."),
+ "V roku 1610 sa traja bratia dohodli o mlyne, ktorý zdedili. Havel si ho nechal a matke a bratom vyplácal po 45 kôp grošov, spolu desať kôp ročne. Pozemková kniha zapisuje splátky až do roku 1623. Ich ovdovená matka si vzala Řehořa Rabasa a jeho meno zostalo mlynu a potom aj rodine."),
 "RB_VAVRINEC": ("Najhlbšie korene",
  "Úplne dole stoja traja muži. Brykcí Brejcha mal gazdovstvo v Lomničke už pred rokom 1564. Jíra Matějovec je zapísaný v Hornej Bříze v roku 1571. Vávra Pfeyfar postavil Dolný mlyn pri Bučku, pravdepodobne v roku 1587. Všetci sa narodili asi pred rokom 1560. Posledné väzby na nich sú pravdepodobné, nie dokázané, a kto boli ich rodičia, nevieme."),
 }
