@@ -2,9 +2,9 @@
 """Builds hrosso.com into ../public from the private graph. Usage: python3 build_site.py
 Only ../public is meant to be published. Settings are in config.json."""
 import json, os, re, shutil, subprocess, sys, html, collections, datetime
-HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.normpath(os.path.join(HERE, "..", "public"))
+HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.normpath(os.path.join(HERE, "..", "public")); LOCAL = os.path.normpath(os.path.join(HERE, "..", "local"))          # local/: with the pictures of the entries, never published
 sys.path.insert(0, HERE)
-import export as X, content as C, art as A, living as V
+import export as X, content as C, art as A, living as V, sources_page as S
 from fontTools import subset
 E = html.escape
 CFG = json.load(open(os.path.join(HERE, "config.json")))
@@ -56,7 +56,7 @@ def earclip(r):
 
 def shell(t, lang, body, title, desc, path, extra="", cls="", folk=False):      # folk: with the motifs of folk.js
     root = "../" * (path.count("/")); page = path.split("/")[-1]; can = lambda p: CFG["url"] + "/" + p.replace("index.html", "")
-    alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{can(b + page)}">' for l, b in C.LANGS + [("x-default", "")]) if page != "404.html" else ""
+    alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{can(b + here(page, l))}">' for l, b in C.LANGS + [("x-default", "")]) if page != "404.html" else ""
     return f'''<!DOCTYPE html>
 <html lang="{lang}"{f' class="{cls}"' if cls else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{can(path)}">
@@ -65,10 +65,12 @@ def shell(t, lang, body, title, desc, path, extra="", cls="", folk=False):      
 {'<meta name="robots" content="noindex">' if not CFG["search_engines"] else ""}<link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{root}assets/site.css">{f'<link rel="stylesheet" href="{root}assets/folk.css"><script src="{root}assets/folk.js"></script>' if folk else ""}{extra}</head>
 <body{f' class="{cls}"' if cls else ""}>{body}</body></html>'''
 
+def here(page, lang): return C.SRC.get(lang, C.SRC["en"])["file"] if page in {w["file"] for w in C.SRC.values()} else page          # the page with the sources has its own name in every language
+
 def others(lang, page):
     """Links to the same page in the other languages."""
     up = "../" if dict(C.LANGS)[lang] else ""
-    return "".join(f'<a href="{(up + b + page) or "./"}" lang="{l}" hreflang="{l}">{E(C.T[l]["own_name"])}</a>' for l, b in C.LANGS if l != lang)
+    return "".join(f'<a href="{(up + b + here(page, l)) or "./"}" lang="{l}" hreflang="{l}">{E(C.T[l]["own_name"])}</a>' for l, b in C.LANGS if l != lang)
 
 def main():
     C.check()
@@ -93,6 +95,7 @@ def main():
     inner, fall, _ = A.tree(CFG["tree_seed"]); wm = A.wordmark(); open(f"{PUB}/assets/favicon.svg", "w").write(A.favicon()); missing = [s[0] for s in C.STORIES if s[0] not in key]
     if missing: print("STORIES WITHOUT A PERSON (left out):", missing)
     mail = CFG["contact_email"]
+    src = S.Sources(ppl, "hrosso"); cuts = S.Cuts(f"{LOCAL}/assets/src"); shown = S.Cuts(f"{PUB}/assets/src") if CFG["source_pictures"] else None; copies = {}
     for lang, base in C.LANGS:
         t = C.T[lang]; up = "../" if base else ""; fill = dict(n=n, ground=GROUND, gen=gmax, vill=len({r.get("p") for r in ppl if r.get("p")}), unproven=unp, s=nn, email=mail, first=first)
         def f(s, **k):
@@ -106,13 +109,13 @@ def main():
         st = sorted((s for s in C.STORIES if s[0] in key), key=lambda s: -s[1])
         plates = "".join(f'<article class="story" data-y="{s[1]}" data-i="{key[s[0]]}"><h3>{E(C.story(s, lang)[0])}</h3><p>{E(C.story(s, lang)[1])}</p></article>' for s in st)
         heads = "".join(f'<li><b>{E(h[0])}</b><span>{E(h[1])}</span><span>{E(h[2])}</span></li>' for h in C.heads(lang))
-        nav = "".join(f'<a href="#{i}">{E(x)}</a>' for i, x in t["nav"]); treepage, namespage = "tree.html", "names.html"
+        nav = "".join(f'<a href="#{i}">{E(x)}</a>' for i, x in t["nav"]); treepage, namespage = "tree.html", "names.html"; w = C.SRC[lang] | dict(unproven=t["p_unproven"], unproven2=t["p_unproven2"]); sourcepage = w["file"]
         ui = dict(tree=treepage, hud=t["hud"], hud1=t["hud1"], open=t["open"], realm=t["realm_out"], play=f(t["realm_play"]), pause=t["realm_pause"])
         contact = f'<a class="btn" href="mailto:{E(mail)}">{E(f(t["contact_btn"]))}</a>' if mail else f'<b data-todo="contact">[{E("contact address: set it in build/config.json")}]</b>'
         lines = lambda x: "".join(f"<span>{E(l)}</span>" for l in x)
         song = f'<figure class="verse"><blockquote lang="sk">{lines(C.SONG)}</blockquote>{"<p>" + lines(t["song"]) + "</p>" if t["song"] else ""}<figcaption>{E(t["song_src"])}</figcaption></figure>'
         body = f'''<a class="skip" href="#house">{E(t["skip"])}</a>
-<header class="sky"><nav class="top" aria-label="{E(t["home"])}">{nav}<a class="push" href="roots3d.html">{E(C.T3[lang]["nav"])}</a><a href="{treepage}">{E(t["nav_tree"])}</a><a href="{namespage}">{E(t["nav_names"])}</a>{others(lang, "")}</nav>
+<header class="sky"><nav class="top" aria-label="{E(t["home"])}">{nav}<a class="push" href="roots3d.html">{E(C.T3[lang]["nav"])}</a><a href="{treepage}">{E(t["nav_tree"])}</a><a href="{namespage}">{E(t["nav_names"])}</a><a href="{sourcepage}">{E(w["nav"])}</a>{others(lang, "")}</nav>
 <div class="hero"><div class="words"><h1>{wm}</h1><p class="lead">{E(t["lead"])}</p><p class="intro">{E(f(t["intro"]))}</p><p class="intro"><a href="{treepage}">{E(t["hero_link"])}</a></p></div>
 <div class="treebox"><a href="{treepage}" tabindex="-1" aria-hidden="true"><svg aria-hidden="true" viewBox="120 0 660 1003">{inner}<g id="drop" data-x="{fall[0]:.0f}" data-y="{fall[1]:.0f}" transform="translate({fall[0]:.0f} {fall[1]:.0f})">{A.pear_svg(.6)}</g></svg></a><p class="fallen">{E(t["motto"])}</p></div>{A.grass()}</div></header>
 <main><section class="earth" id="roots" aria-label="{E(t["rootslabel"])}"><div class="hud" aria-hidden="true"><b></b><span></span></div><canvas aria-hidden="true"></canvas><div class="over"><div class="groundnote"><p>{E(f(t["ground"]))}</p><p class="hint"><span class="m">{E(t["hint"])}</span><span class="t">{E(t["hint_touch"])}</span></p></div>
@@ -123,17 +126,17 @@ def main():
 <section class="realm" id="realm"><div class="head"><div><h2>{E(t["realm_h"])}</h2><p style="margin-top:22px">{E(t["realm_p"])}</p></div><output id="realm-out" for="realm-year"></output></div>
 <div class="ctl"><button type="button" id="realm-play">{E(f(t["realm_play"]))}</button><label><span class="sr">{E(t["realm_year"])}</span><input type="range" id="realm-year" min="{first}" max="{GROUND-6}" value="1790"></label></div>
 <svg id="realm-map" viewBox="-6 -6 1012 {mh+12}" role="img" aria-label="{E(t["realm_h"])}">{land}<g class="dots"></g><g pointer-events="none">{towns}</g></svg><p class="fine">{E(t["realm_note"])}</p></section>
-<section class="sources" id="sources"><h2>{E(t["src_h"])}</h2><div class="cols">{"".join(f"<p>{E(s)}</p>" for s in t["src"])}</div></section>
+<section class="sources" id="sources"><h2>{E(t["src_h"])}</h2><div class="cols">{"".join(f"<p>{E(s)}</p>" for s in t["src"])}</div><p class="all"><a href="{sourcepage}">{E(t["src_all"])}</a></p></section>
 <section class="kin" id="contact"><h2>{E(t["contact_h"])}</h2><p>{E(t["contact_p"])}</p>{contact}<a class="more" href="{namespage}">{E(f(t["contact_names"]))}</a></section></main>
 <footer><p>{E(t["foot"])}</p><p>{E(t["foot_map"])}</p><p>{E(t["foot_fonts"])}</p></footer>
 <script>window.UI={json_(ui)}</script><script src="{up}assets/family.js"></script><script src="{up}assets/roots.js"></script><script src="{up}assets/home.js"></script>'''
         os.makedirs(f"{PUB}/{base}", exist_ok=True)
         open(f"{PUB}/{base}index.html", "w").write(shell(t, lang, body, t["title"], f(t["desc"]), base + "index.html", folk=True))
         # the full tree
-        ui2 = dict(about=t["p_about"], born=t["p_born"], est=t["p_est"], died=t["p_died"], village=t["p_village"], trade=t["p_trade"], parents=t["p_parents"], child=t["p_child"], noparents=t["p_noparents"], private=t["p_private"], unproven=t["p_unproven"], unproven2=t["p_unproven2"], husband=t["p_husband"], nomaiden=t["p_nomaiden"], partner=t["p_partner"], step=t["p_step"], stepchild=t["p_stepchild"], children=t["p_children"], town=t["p_town"], dead=t["p_dead"], nee=t["p_nee"], siblings=t["p_siblings"], above=t["p_above"], close=t["close"], noresult=t["noresult"], trades={k: C.trade(k, lang) for k in C.TRADES})
+        ui2 = dict(about=t["p_about"], born=t["p_born"], est=t["p_est"], died=t["p_died"], village=t["p_village"], trade=t["p_trade"], parents=t["p_parents"], child=t["p_child"], noparents=t["p_noparents"], private=t["p_private"], unproven=t["p_unproven"], unproven2=t["p_unproven2"], husband=t["p_husband"], nomaiden=t["p_nomaiden"], partner=t["p_partner"], step=t["p_step"], stepchild=t["p_stepchild"], children=t["p_children"], town=t["p_town"], dead=t["p_dead"], nee=t["p_nee"], siblings=t["p_siblings"], above=t["p_above"], close=t["close"], sources=[sourcepage, w["nav"]], noresult=t["noresult"], trades={k: C.trade(k, lang) for k in C.TRADES})
         tales = {key[s[0]]: list(C.story(s, lang)) for s in st}
         body = f'''<canvas id="map" tabindex="0" aria-label="{E(t["tree_help"])}"></canvas><h1 class="sr">{E(t["tree_title"])}</h1>
-<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><form class="find" role="search"><label class="sr" for="q">{E(t["search"])}</label><input id="q" type="search" autocomplete="off" placeholder="{E(t["search"])}"><ul id="hits" hidden></ul></form><a href="roots3d.html">{E(C.T3[lang]["nav"])}</a><a class="names-l" href="{namespage}">{E(t["nav_names"])}</a></div>
+<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><form class="find" role="search"><label class="sr" for="q">{E(t["search"])}</label><input id="q" type="search" autocomplete="off" placeholder="{E(t["search"])}"><ul id="hits" hidden></ul></form><a href="roots3d.html">{E(C.T3[lang]["nav"])}</a><a class="names-l" href="{namespage}">{E(t["nav_names"])}</a><a class="names-l" href="{sourcepage}">{E(w["nav"])}</a></div>
 <p class="helpline">{E(t["tree_help"])}</p><div class="zoom"><button type="button" id="zout" aria-label="{E(t["zout"])}">−</button><button type="button" id="zin" aria-label="{E(t["zin"])}">+</button><button type="button" id="fit">{E(t["fit"])}</button></div><aside class="card" id="card" hidden aria-live="polite"></aside>
 <script>window.UI={json_(ui2)};window.TALES={json_(tales)}</script><script src="{up}assets/family.js"></script><script src="{up}assets/living.js"></script><script src="{up}assets/roots.js"></script><script src="{up}assets/crown.js"></script><script src="{up}assets/tree.js"></script>'''
         open(f"{PUB}/{base}tree.html", "w").write(shell(t, lang, body, t["tree_title"] + ": Hroššo", f(t["desc"]), base + "tree.html", cls="full", folk=True))
@@ -142,7 +145,7 @@ def main():
         def always(x): return re.sub(r"\{.*?\}", "", x)
         t3 = C.T3[lang]; ui3 = ui2 | dict(hud=t["hud"], hud1=t["hud1"], turn=t3["turn"], stop=t3["stop"])
         body = f'''<canvas id="gl"></canvas><canvas id="over" tabindex="0" aria-label="{E(always(t3["help"]))}"></canvas><h1 class="sr">{E(t3["title"])}</h1>
-<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><span class="intro3">{living(t3["intro"])}</span><a class="names-l" href="{treepage}">{E(t["flat"])}</a>{others(lang, "roots3d.html")}</div>
+<div class="bar"><a class="home" href="./" aria-label="{E(t["home"])}">{wm}</a><span class="intro3">{living(t3["intro"])}</span><a class="names-l" href="{treepage}">{E(t["flat"])}</a><a class="names-l" href="{sourcepage}">{E(w["nav"])}</a>{others(lang, "roots3d.html")}</div>
 <p id="no3d" class="note3" hidden>{E(t3["no3d"])} <a href="{treepage}">{E(t["nav_tree"])}</a></p>
 <div class="left3"><p class="help3"><span class="m">{living(t3["help"])}</span><span class="t">{E(t3["help_touch"])}</span></p><button type="button" id="prev">{E(t3["prev"])}</button><button type="button" id="next" class="main">{E(t3["next"])}</button></div>
 <div class="hud3"><b></b><span></span><label><span class="sr">{E(t3["year"])}</span><input type="range" id="yr" min="{first}" max="{GROUND}" value="{GROUND}"></label></div>
@@ -153,8 +156,19 @@ def main():
         for s in sorted(surn, key=lambda s: (not s, C.sortkey(s))):
             rs = surn[s]; ys = sorted(r["y"] for r in rs); vs = collections.Counter(r["p"] for r in rs if r.get("p"))
             rows += f'<tr><td>{E(s or t["names_nomaiden"])}</td><td class="num">{len(rs)}</td><td class="num">{ys[0]}{"–" + str(ys[-1]) if ys[-1] != ys[0] else ""}</td><td class="v">{E(", ".join(v for v, _ in vs.most_common(12)))}</td></tr>'
-        body = f'''<div class="plain"><nav class="top" style="padding-left:0;padding-right:0"><a href="./">{E(t["home"])}</a><a href="{treepage}">{E(t["nav_tree"])}</a><span class="push"></span>{others(lang, "names.html")}</nav><h1>{E(t["names_title"])}</h1><p>{E(f(t["names_p"]))}</p><table class="names"><thead><tr>{"".join(f'<th scope="col"{" class=v" if i == 3 else ""}>{E(c)}</th>' for i, c in enumerate(t["names_cols"]))}</tr></thead><tbody>{rows}</tbody></table></div>'''
+        body = f'''<div class="plain"><nav class="top" style="padding-left:0;padding-right:0"><a href="./">{E(t["home"])}</a><a href="{treepage}">{E(t["nav_tree"])}</a><a href="{sourcepage}">{E(w["nav"])}</a><span class="push"></span>{others(lang, "names.html")}</nav><h1>{E(t["names_title"])}</h1><p>{E(f(t["names_p"]))}</p><table class="names"><thead><tr>{"".join(f'<th scope="col"{" class=v" if i == 3 else ""}>{E(c)}</th>' for i, c in enumerate(t["names_cols"]))}</tr></thead><tbody>{rows}</tbody></table></div>'''
         open(f"{PUB}/{base}names.html", "w").write(shell(t, lang, body, t["names_title"] + ": Hroššo", f(t["names_p"]), base + "names.html"))
+        # where every fact comes from
+        entry = lambda title, ids=(), person=None, parts=(): dict(title=title, ids=[title, *ids], person=person, parts=parts)
+        every = lambda k: [C.T[l][k] for l, _ in C.LANGS]          # the data name a text by its title in any of the languages
+        texts = [(t["src_stories"], [entry(C.story(s, lang)[0], (s[0], *(C.story(s, l)[0] for l, _ in C.LANGS)), key[s[0]]) for s in st]),
+                 (t["src_texts"], [entry(t["house_h"], ("house", *every("house_h"), *every("heads_h"), *(h[0] for l, _ in C.LANGS for h in C.heads(l))), parts=("house", "family")), entry(t["name_h"], ("name", *every("name_h"), *(x[1] for x in C.NAMES)), parts=("names", "name")), entry(t["realm_h"], ("realm", *every("realm_h")), parts=("realm",)), entry(t["bottom_h"].rstrip("."), ("bottom", *every("bottom_h")), parts=("bottom",))])]
+        women = w["women"]; word = lambda k, sex: women.get(k) if sex == "F" and k in women else w["trades"].get(k) or (C.trade(k, lang) if k in C.TRADES else None)
+        def sources(cuts):
+            nav = f'<a href="./">{E(t["home"])}</a><a href="{treepage}">{E(t["nav_tree"])}</a><a href="{namespage}">{E(t["nav_names"])}</a><span class="push"></span>{others(lang, sourcepage)}'
+            return shell(t, lang, src.page(w, lang, nav=nav, tree=treepage, trade=word, bind=C.bind if lang != "en" else lambda s: s, cuts=cuts, root=up, texts=texts, groups=[(s, [key[r["_k"][0]] for r in surn[s]]) for s in sorted(surn, key=lambda s: (not s, C.sortkey(s)))]),
+                         w["title"] + ": Hroššo", w["desc"], base + sourcepage, extra=f'<link rel="stylesheet" href="{up}assets/sources.css">')
+        open(f"{PUB}/{base}{sourcepage}", "w").write(sources(shown)); copies[base + sourcepage] = sources(cuts)
     t = C.T["en"]; more = "".join(f'<p lang="{l}">{E(C.T[l]["nf_h"])} {E(C.T[l]["nf_p"])} <a href="/{b}">{E(C.T[l]["nf_a"])}</a></p>' for l, b in C.LANGS[1:])
     nf = shell(t, "en", f'<div class="plain"><h1>{E(t["nf_h"])}</h1><p>{E(t["nf_p"])} <a href="/">{E(t["nf_a"])}</a></p>{more}</div>', "404: Hroššo", "404", "404.html").replace('href="assets/', 'href="/assets/')
     open(f"{PUB}/404.html", "w").write(nf); open(f"{PUB}/CNAME", "w").write("hrosso.com\n"); open(f"{PUB}/.nojekyll", "w").write("")
@@ -171,7 +185,10 @@ def main():
         for c in r["c"]:
             a, b = r.get("p"), ppl[c].get("p")
             if a and b and math.dist(xy[a], xy[b]) > 52: print(f"  long move: {r['n']} {r['y']} {a} -> {ppl[c]['n']} {ppl[c]['y']} {b}")
+    S.local_copy(PUB, LOCAL, copies); cuts.close()          # with pictures, for this computer
+    print("sources:", src.count, S.report(src.odd))
     print("surname forms guessed:", sorted(C.GUESSED))
     print(f"{n} people, {nn} surnames, {gmax} generations, {len(xy)} places, {unp} on unproven links, first {first}, {len(st)} stories; tree.js data {os.path.getsize(PUB + '/assets/family.js')//1024} kB")
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main(); sys.exit(subprocess.run([sys.executable, os.path.join(HERE, "check_privacy.py")]).returncode)          # something private stops the build

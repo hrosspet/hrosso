@@ -141,7 +141,7 @@ T = {
 "en": dict(
  lang="en", own_name="English", title="Hroššo: an ordinary family, or a dynasty?",
  desc="A pear tree with {n} ancestors for roots: farmers, millers, smiths and headmen from Slovakia and Bohemia, back to the 16th century.",
- nav=[("roots","Roots"),("house","The house"),("name","The name"),("realm","The realm"),("sources","Sources")], nav_tree="Explore the tree", nav_names="All names", skip="Skip to the content", home="Home",
+ nav=[("roots","Roots"),("house","The house"),("name","The name"),("realm","The realm")], nav_tree="Explore the tree", nav_names="All names", skip="Skip to the content", home="Home",
  lead="An ordinary family, or a dynasty?",
  intro="The family tree of the Hroššos and of the families they come from. It has {n} ancestors, going back to the 16th century, mostly farmers, cottagers and day labourers from Slovak and Czech villages. It is based on parish registers, land books, censuses and the stories told in the family.",
  hero_link="See who is who in the tree",
@@ -160,6 +160,7 @@ T = {
  src_h="How we know", src=["Every person here comes from a parish register, a census, a land book, a family document or, in some places, another family’s online tree. Solid roots are links we have no reason to doubt. Dashed roots are probable or possible, and the reasons are written down.",
   "The registers were read in the online collections of the regional archives in Plzeň (Porta fontium), Prague and Zámrsk, and on FamilySearch, which also holds the Slovak and South Bohemian books. The land books belonged to the estate of the monastery at Plasy.",
   "Much of the reading was done with the help of an AI model. Old handwriting is hard for people and machines, so some of it will be wrong. If you see a mistake, please tell us."],
+ src_all="Sources for every ancestor and every story", src_stories="Stories in the roots", src_texts="Other texts",
  stat=[("{n}","ancestors below the ground"),("{gen}","generations"),("{vill}","villages"),("{unproven}","people whose link is not proven")],
  contact_h="Is one of these roots yours too?", contact_p="Hroššo is a rare name. If yours is Hroššo, Hrošo, Hrošík or Hrušovský, or if you know one of the names in the list, we are probably related. Please write to us.", contact_btn="Write to {email}", contact_names="See all {s} surnames",
  foot="No cookies, no tracking, nothing loaded from other servers.", foot_map="Village coordinates and borders: © OpenStreetMap contributors.", foot_fonts="Typefaces: Latin Modern (GUST) and Clear Sans (Intel).",
@@ -169,7 +170,7 @@ T = {
 "cs": dict(
  lang="cs", own_name="Česky", title="Hroššo: obyčejná rodina, nebo dynastie?",
  desc="Hrušeň, která má místo kořenů {n} předků: sedláky, mlynáře, kováře a rychtáře ze Slovenska a Čech až do 16. století.",
- nav=[("roots","Kořeny"),("house","Rod"),("name","Jméno"),("realm","Kraj"),("sources","Prameny")], nav_tree="Prozkoumat strom", nav_names="Všechna jména", skip="Přeskočit na obsah", home="Domů",
+ nav=[("roots","Kořeny"),("house","Rod"),("name","Jméno"),("realm","Kraj")], nav_tree="Prozkoumat strom", nav_names="Všechna jména", skip="Přeskočit na obsah", home="Domů",
  lead="Obyčejná rodina, nebo dynastie?",
  intro="Rodokmen Hroššů a rodin, ze kterých pocházejí. Je v něm {n} předků od 16. století, hlavně sedláků, chalupníků a nádeníků ze slovenských a českých vesnic. Vychází z matrik, pozemkových knih, sčítání lidu a z toho, co se v rodině vypráví.",
  hero_link="Podívat se, kdo je kdo ve stromu",
@@ -188,6 +189,7 @@ T = {
  src_h="Odkud to víme", src=["Každý člověk tady pochází z matriky, sčítání lidu, pozemkové knihy, rodinného dokumentu nebo místy z internetového rodokmenu jiné rodiny. Plné kořeny jsou vazby, o kterých nemáme důvod pochybovat. Čárkované jsou pravděpodobné nebo možné a důvody máme zapsané.",
   "Matriky jsme četli v internetových sbírkách oblastních archivů v Plzni (Porta fontium), Praze a Zámrsku a na FamilySearch, kde jsou i slovenské a jihočeské knihy. Pozemkové knihy patřily panství plaského kláštera.",
   "Velkou část čtení udělal model umělé inteligence. Staré písmo je těžké pro lidi i pro stroje, takže něco bude špatně. Když najdete chybu, napište nám, prosím."],
+ src_all="Zdroje ke každému předkovi a ke každému příběhu", src_stories="Příběhy v kořenech", src_texts="Další texty",
  stat=[("{n}","předků v kořenech"),("{gen}","generací"),("{vill}","obcí"),("{unproven}","lidí s nedokázanou vazbou")],
  contact_h="Je některý z těch kořenů i váš?", contact_p="Hroššo je vzácné jméno. Pokud se jmenujete Hroššo, Hrošo, Hrošík nebo Hrušovský, nebo pokud v seznamu poznáváte některé příjmení, jsme nejspíš příbuzní. Napište nám, prosím.", contact_btn="Napsat na {email}", contact_names="Zobrazit všech {s} příjmení",
  foot="Žádné cookies, žádné sledování, nic se nenačítá z cizích serverů.", foot_map="Souřadnice obcí a hranice: © přispěvatelé OpenStreetMap.", foot_fonts="Písma: Latin Modern (GUST) a Clear Sans (Intel).",
@@ -197,6 +199,121 @@ T = {
 }
 
 
+def bind(s):
+    """Czech and Slovak setting for the page with the sources: a one-letter word does not stand at the end of a line, and a number stays with "č."."""
+    return re.sub(r"(?<!\d)\bč\. (?=\d)", "č.\u00a0", re.sub(r"(?<![^\s(„])([ksvzouaiKSVZOUAI]) (?=\S)", "\\1\u00a0", s))
+
+
+# The page with the sources (sources_page.py). {n}, {facts}, {entries} and {links} are filled in from the data; the Slovak texts are in content_sk.py
+SRC = {
+"en": dict(
+ file="sources.html", nav="Sources", title="Sources", thousands=",", nomaiden="Maiden name not known",
+ desc="For every ancestor: the parish register, land book or census where the information was found, with a link to the entry.",
+ intro=["For every ancestor this page says where the information comes from: a parish register, a land book, a census or something else. The stories and the other texts of the home page are listed the same way.",
+  "There are {facts} facts about {n} ancestors here. They come from {entries} entries, and {links} of these have a link to the picture in an archive’s online collection. The pictures on FamilySearch open only after you sign in. An account there is free.",
+  "An AI model read a large part of the entries, so some readings will be wrong. Names of books and villages are given as they are in Czech or Slovak."],
+ pictures="The cut-outs of the entries are for personal use only. The archives’ terms don’t allow publishing them.",
+ no_pictures="There are no pictures of the entries here, because the archives’ terms don’t allow publishing them.",
+ arch_h="Where we looked", arch_cols=("Source", "What it holds", "Entries"),
+ arch=dict(porta=("Porta fontium", "State Regional Archive in Plzeň: parish registers, land books, lists of subjects and censuses from West Bohemia."),
+  ebad=("eBadatelna", "State Regional Archive in Prague: parish registers from Central Bohemia."),
+  aron=("Aron", "State Regional Archive in Zámrsk: parish registers from East Bohemia."),
+  fs=("FamilySearch", "Pictures of Slovak registers and of South Bohemian ones, which belong to the archive in Třeboň, and indexes."),
+  paper=("Family documents", "Birth and marriage certificates and other papers kept in the family."),
+  told=("Told in the family", "What the family remembers."),
+  tree=("Online family trees", "What other families have put together about shared ancestors. Such a tree proves nothing by itself."),
+  book=("Books, chronicles and websites", "Village chronicles, scholarly books and pages about mills and villages.")),
+ short=dict(porta="Plzeň archive", ebad="Prague archive", aron="Zámrsk archive", fs="FamilySearch"),
+ fixed=dict(mh="another family’s tree on MyHeritage", fstree="family tree on FamilySearch", told="told in the family"),
+ nobook=dict(paper="family document", chron="chronicle", web="website", other="other source"), image="image {n}",
+ how_h="How we know", how_cols=("Label", "What it means", "Facts"),
+ how=dict(entry=("read in the entry", "We found the entry about the event itself and read it."),
+  margin=("note beside an entry", "The information was added in the margin of another entry, such as a date of death beside a baptism."),
+  mentioned=("mentioned in another entry", "The information is in an entry about somebody else or about another event, such as the father’s name at a child’s baptism."),
+  age=("from an age", "We worked out the year of birth from the age given at a wedding or a death. Priests often only guessed ages, so it can be a few years off."),
+  index=("from an index", "The information is in an index. We haven’t read the entry itself."),
+  paper=("from a family document", "The information is in a document kept in the family."),
+  told=("told in the family", "We have no entry for it."),
+  tree=("from another family’s tree", "Another family’s online tree says so. We haven’t seen the entry."),
+  inferred=("our conclusion", "No entry says it directly. The reason is given with the fact."),
+  estimate=("estimate", "The year of birth isn’t given anywhere. We estimated it from the children’s births or from the wedding."),
+  none=("no source yet", "The site shows it, but we haven’t found the entry yet.")),
+ age="aged {a} {at}", at=dict(death="at death", burial="at the burial", marriage="at the wedding", census="in the census"),
+ texts_h="Stories and texts", people_h="Ancestors by surname", find="Find a name or a village", found="Found: {n}", nobody="Nobody with that name is here.", abc="First letter of the surname", back="Show in the tree",
+ open_entry="Open the entry", open_book="Open the book", open_page="Open the page", close="Close", todo="The sources aren’t listed here yet.", alt="Cut-out of the entry ({what}): {who}. {src}",
+ facts=dict(name="Name", maiden="Maiden name", birth="Birth", baptism="Baptism", parents="Parents", link="Link in the tree", betrothal="Betrothal", marriage="Wedding", residence="Home", village="Village", trade="Trade", death="Death", burial="Burial", deathplace="Place of death", other="Other"),
+ descendant="a later descendant above the ground", about="about", est="around {y}", uncertain="uncertain reading",
+ before=("died in {y} at the latest", "died in {m} {y} at the latest", "died before {d} {m} {y}") * 2,
+ alive=("still alive in {y}", "still alive in {m} {y}", "still alive on {d} {m} {y}"),
+ date="{d} {m} {y}", month="{m} {y}", months=("January February March April May June July August September October November December".split(),) * 4,
+ women=dict(miller="miller’s wife or widow", farmer="farmer", innkeeper="innkeeper", hostess="innkeeper", maid="maid", dressmaker="dressmaker"),
+ trades={"lodger": "lodger", "herdsman": "herdsman", "farmhand": "farmhand", "servant": "farmhand", "thresher": "thresher", "retired farmer": "retired farmer", "retired cottager": "retired cottager", "miller's helper": "miller’s helper", "stonemason": "stonemason", "miner": "miner", "furrier": "furrier", "roadman": "road-mender",
+  "varnisher": "varnisher", "upholsterer": "upholsterer", "day labourer": "day labourer", "cutter": "cutter"},
+ # the data describe books and entries in Czech
+ in_words=dict(of=" of ", other="another entry", events=[("odhad gruntu", ("valuation of a farm", "")), ("prevod gruntu", ("transfer of a farm", "")), ("dohoda", ("agreement", "")), ("(pre)?dani mlyna", ("handover of a mill", "")), ("splatky mlyna", ("instalments for a mill", "")), ("histori\\w+ mlyna", ("history of a mill", "")), ("prevzeti gruntu synem", ("a son taking over the farm", "")), ("krest|krt", ("baptism", "own baptism")), ("naroz", ("birth", "own birth")), ("zasnoub", ("betrothal", "own betrothal")), ("svat", ("wedding", "own wedding")), ("umrt|zemrel", ("death", "own death")), ("pohreb|pohrb", ("burial", "own burial")), ("scitan", ("census", "census")), ("poznamk|oprav", ("note", "note")), ("soupis", ("list of subjects", "list of subjects")), ("smlouv", ("contract about a farm", "")), ("dedict", ("inheritance", "inheritance"))],
+  whose=[("syna", "a son"), ("synu", "two sons"), ("dcery", "a daughter"), ("dcer", "daughters"), ("dvojcat", "twins"), ("vnuka", "a grandson"), ("vnuck", "a granddaughter"), ("pravnu", "a great-grandchild"), ("ditete|deti", "a child"), ("vdovy|vdove\\b", "the widow"), ("manzelk|zeny", "the wife"), ("manzela|muze", "the husband"), ("rodicu", "the parents"), ("tchan", "the father-in-law"), ("bratra", "a brother"), ("sestry", "a sister")],
+  more=[("sved", "as a witness"), ("kmot", "as a godparent"), ("nezij|zemrel", "named as deceased"), ("zijici|jeste zil", "named as living")]),
+ book_words=[
+  (r"„([^“]*)“", r"“\1”"), (r"Sčítání lidu|Sčítanie ľudu", "Census"), (r"Dolní Rabasův mlýn", "Dolní Rabas mill"), (r"Smlouvy mlýnů panství", "Contracts of the mills, estate of"), (r"součty farnosti", "totals of the parish"), (r"Soupis poplatníků Uherska (\d+), databáze Maďarského národního archivu", r"Taxpayers of Hungary \1, database of the Hungarian National Archives"), (r"\(vydání Národního archivu\)", "(edition of the National Archives)"), (r"Rodinná zpráva o předcích.*", "Family report on ancestors, 2003"), (r"\(čtrnáct zápisů\)", "(fourteen entries)"), (r"\bdíl (?=\w)", "part "), (r"\búmrtia\b", "deaths"), (r"Kniha smluv o mlýnech a hospodách panství", "Book of contracts on mills and inns, estate of"), (r"Pozemková kniha vsi", "Land book of the village of"), (r", panství", ", estate of"), (r"Pozemková kniha panství", "Land book of the estate of"), (r"Urbář(?: \(registra platů\))? kláštera", "Rent roll of the monastery of"), (r"(?:Soupis|Seznam) poddaných podle víry(?: z roku)?", "List of subjects by faith,"), (r"(?:Soupis|Seznam) poddaných panství", "List of subjects of the estate of"), (r"\bVs (?=Manětín)", "estate of "), (r"tištěné vydání", "printed edition"), (r"kniha vsi", "book of the village of"), (r"Kronika obce", "Chronicle of"), (r"Pamětní kniha", "Memorial book of"), (r"\(psal ", "(written by "), (r"z let ", ""), (r"\s*\(svazek a strana nejsou v poznámkách\)", ""), (r"Pozemková kniha", "Land book"), (r"Rodinný graf předků z roku (\d+)", r"Family chart of ancestors, \1"), (r"rukopisné doplňky", "handwritten additions"),
+  (r"Rodinná kniha předků", "Family book of ancestors"), (r"Rodinná kniha", "Family book"), (r"Rodinná zpráva", "Family report"), (r"Rodinný formulář s rodokmenem|Rodinný rodokmenový formulář|Rodinný rodokmen \(vyplněný formulář\)", "Family tree form"), (r"Rodinný rodokmen", "Family tree"),
+  (r"Rodinný zápis o rodině.*|Rukopisný list o rodinách.*", "Family notes (manuscript)"), (r"ručně psaný list", "handwritten sheet"), (r"rukopis\b", "manuscript"), (r"Úmrtní list, rodinné papíry", "Death certificate"), (r"Úmrtní list .*?(\d{4})", r"Death certificate, issued \1"), (r"Křestní list .*?(\d{4})", r"Certificate of baptism, issued \1"),
+  (r"Oddací list .*?(\d{4})", r"Marriage certificate, issued \1"), (r"Kupní smlouva z roku (\d+)", r"Purchase contract, \1"), (r"(?:v rejstříku )?odkaz na", "index refers to"), (r"strojopisný rejstřík|rejstřík (?=křtů|sňatků|odd|zem)", "index of "), (r"index of  ", "index of "), (r"rejstřík|register\b", "index"), (r"\bkniha (?=\d)", "book "), (r"\bmatrika\b", "register"),
+  (r"\b(?:křty|křtů|krsty|krstov)\b", "baptisms"), (r"oddací části", "of the marriages"), (r"\b(?:sňatky|sňatků|oddací|oddaní|oddaných|sobáše|svatby)\b", "marriages"), (r"\bnarození\b", "births"), (r"\b(?:úmrtí|zemřelí|zemřelých|zomretí)\b", "deaths"), (r"\b(?:pohřby|pohreby)\b", "burials"),
+  (r"[Ss]oupis poddaných", "List of subjects"), (r"[Ss](?:eznam|oupis) obyvatel", "list of inhabitants"), (r"okresní úřad", "district office"), (r"\bobec\b", "village of"), (r"\bokres\b", "district of"), (r"\b(?:č\. ?p\.|č\. ?d\.|dom č\.) ?", "No. "), (r"\binv\. č\.", "inv. no."), (r"\bsign\.", "ref."), (r"\bsv\. (?=\d)", "vol. "), (r"\bč\. ?(?=\d)", "no. "),
+  (r"\b(?:s|str)\. ?(?=\d)", "p. "), (r"(\d)\. strana", r"page \1"), (r"ve sbírce sčítání 1921 na MyHeritage", "in the 1921 census collection on MyHeritage"), (r"sbírka MyHeritage", "MyHeritage collection"), (r"\b(?:snímek|snímku|snímky|obraz|obrazy)\b", "image"), (r"\bzápis\b", "entry"), (r"\bzápisy\b", "entries"), (r"\břádek\b", "line"),
+  (r"levá strana|\bvlevo\b", "left page"), (r"pravá strana|\bvpravo\b", "right page"), (r"\boddíl\b", "section"), (r"\bmlynáři\b", "millers"), (r"\bsplátky\b", "payments"), (r"nejisté čtení|čtení nejisté", "uncertain reading"), (r"\boddílu\b", "of the section"), (r"poslední entry|poslední zápis", "last entry"), (r"\boddací části", "of the marriages"), (r"svědci na svatbách", "witnesses at weddings"), (r"číslo snímku nezapsáno", "image number not noted"), *[(rf"\b{a}(?= \d{{4}})", b) for a, b in zip("leden únor březen duben květen červen červenec srpen září říjen listopad prosinec".split(), "January February March April May June July August September October November December".split())], (r"(\d)\. entry", r"entry \1"), (r"\bkolem\b", "around"), (r"\brok\b", "year"), (r"\bcivilní\b", "civil"), (r"(?<=[\wÀ-ž]) a (?=\w)", " and "), (r"\broku (?=\d)", ""), (r"entry z (?=\d)", "entry of "), (r"baptisms Košťálova", "baptisms, Košťálov"), (r"Kostomlat nad", "Kostomlaty nad"), (r"\b(baptisms|births|marriages|deaths) (?=[A-ZÀ-Ž])", r"\1, "), (r"(?<=\d) z (?=\d)", " of "),
+  (r"\b(\d+)\. ledna\b", r"\1 January"), (r"\b(\d+)\. února\b", r"\1 February"), (r"\b(\d+)\. března\b", r"\1 March"), (r"\b(\d+)\. dubna\b", r"\1 April"), (r"\b(\d+)\. května\b", r"\1 May"), (r"\b(\d+)\. června\b", r"\1 June"), (r"\b(\d+)\. července\b", r"\1 July"), (r"\b(\d+)\. srpna\b", r"\1 August"), (r"\b(\d+)\. září\b", r"\1 September"), (r"\b(\d+)\. října\b", r"\1 October"), (r"\b(\d+)\. listopadu\b", r"\1 November"), (r"\b(\d+)\. prosince\b", r"\1 December")],
+ left_over="ěščřžýáíéůúťďň",
+),
+"cs": dict(
+ file="zdroje.html", nav="Zdroje", title="Zdroje", thousands="\u00a0", nomaiden="Bez rodného příjmení",
+ desc="U každého předka je uvedeno, ve které matrice, pozemkové knize nebo sčítání lidu jsme údaj našli, s odkazem na zápis.",
+ intro=["U každého předka je tu napsáno, odkud jeho údaje máme: z matriky, z pozemkové knihy, ze sčítání lidu nebo odjinud. Stejně jsou rozepsané i příběhy a další texty z úvodní stránky.",
+  "Je tu {facts} údajů o {n} předcích. Pocházejí z {entries} zápisů a {links} z nich má odkaz na snímek v internetové sbírce archivu. Snímky na FamilySearch se ukážou až po přihlášení, účet je tam zdarma.",
+  "Velkou část zápisů přečetl model umělé inteligence, takže v nich nějaké chyby určitě budou."],
+ pictures="Výřezy zápisů jsou jen pro osobní potřebu. Podmínky archivů je nedovolují zveřejnit.",
+ no_pictures="Obrázky zápisů tu nejsou, podmínky archivů je nedovolují zveřejnit.",
+ arch_h="Kde jsme hledali", arch_cols=("Zdroj", "Co v něm je", "Zápisů"),
+ arch=dict(porta=("Porta fontium", "Státní oblastní archiv v Plzni: matriky, pozemkové knihy, soupisy poddaných a sčítání lidu ze západních Čech."),
+  ebad=("eBadatelna", "Státní oblastní archiv v Praze: matriky ze středních Čech."),
+  aron=("Aron", "Státní oblastní archiv v Zámrsku: matriky z východních Čech."),
+  fs=("FamilySearch", "Snímky slovenských matrik a matrik z jižních Čech, které patří archivu v Třeboni, a rejstříky."),
+  paper=("Rodinné dokumenty", "Rodné a oddací listy a další papíry, které se v rodině zachovaly."),
+  told=("Vyprávění v rodině", "Co si v rodině pamatujeme."),
+  tree=("Rodokmeny na internetu", "Co o společných předcích sestavily jiné rodiny. Sám o sobě takový rodokmen nic nedokazuje."),
+  book=("Knihy, kroniky a weby", "Místní kroniky, odborné knihy a stránky o mlýnech a obcích.")),
+ short=dict(porta="SOA Plzeň", ebad="SOA Praha", aron="SOA Zámrsk", fs="FamilySearch"),
+ fixed=dict(mh="cizí rodokmen na MyHeritage", fstree="rodinný strom na FamilySearch", told="vyprávění v rodině"),
+ nobook=dict(paper="rodinný dokument", chron="kronika", web="webová stránka", other="jiný zdroj"), image="snímek {n}",
+ how_h="Jak který údaj víme", how_cols=("Označení", "Co znamená", "Údajů"),
+ how=dict(entry=("opsáno ze zápisu", "Našli jsme přímo zápis o té události a přečetli ho."),
+  margin=("poznámka u zápisu", "Údaj je připsaný na okraji jiného zápisu, třeba datum úmrtí u křtu."),
+  mentioned=("zmínka v jiném zápisu", "Údaj je v zápisu o někom jiném nebo o jiné události, třeba jméno otce u křtu dítěte."),
+  age=("z věku", "Rok narození jsme spočítali z věku uvedeného u svatby nebo úmrtí. Faráři věk často jen odhadli, takže se může o pár let lišit."),
+  index=("z rejstříku", "Údaj je v rejstříku. Samotný zápis jsme nečetli."),
+  paper=("z rodinného dokumentu", "Údaj je v dokumentu, který se zachoval v rodině."),
+  told=("vypráví se v rodině", "Zápis k tomu nemáme."),
+  tree=("z cizího rodokmenu", "Údaj uvádí rodokmen jiné rodiny na internetu. Zápis jsme neviděli."),
+  inferred=("úsudek", "Žádný zápis to neříká přímo. Důvod je u údaje napsaný."),
+  estimate=("odhad", "Rok narození nikde uvedený není. Odhadli jsme ho podle narození dětí nebo podle svatby."),
+  none=("zdroj zatím nemáme", "Údaj na stránkách je, ale zápis k němu jsme zatím nenašli.")),
+ age="{a} let {at}", at=dict(death="při úmrtí", burial="při pohřbu", marriage="při svatbě", census="při sčítání lidu"),
+ book_words=[(r"(?<!č\. )(?<!č\.)\b(?:p|str)\. ?(?=\d)", "s. "), (r"\bobraz (?=\d)", "snímek ")],
+ texts_h="Příběhy a texty", people_h="Předkové podle příjmení", find="Najít jméno nebo obec", found="Nalezeno: {n}", nobody="Nikoho takového tu nemáme.", abc="Začáteční písmeno příjmení", back="Ukázat ve stromu",
+ open_entry="Otevřít zápis", open_book="Otevřít knihu", open_page="Otevřít stránku", close="Zavřít", todo="Zdroje tu ještě nejsou vypsané.", alt="Výřez zápisu ({what}): {who}. {src}",
+ facts=dict(name="Jméno", maiden="Rodné příjmení", birth="Narození", baptism="Křest", parents="Rodiče", link="Vazba ve stromu", betrothal="Zásnuby", marriage="Svatba", residence="Bydliště", village="Obec", trade="Povolání", death="Úmrtí", burial="Pohřeb", deathplace="Místo úmrtí", other="Další údaj"),
+ descendant="mladší potomek v koruně", about="asi", est="kolem roku {y}", uncertain="nejisté čtení",
+ before=("zemřel nejpozději v roce {y}", "zemřel nejpozději v {m} {y}", "zemřel před {d}. {m} {y}", "zemřela nejpozději v roce {y}", "zemřela nejpozději v {m} {y}", "zemřela před {d}. {m} {y}"), alive=("naživu ještě v roce {y}", "naživu ještě v {m} {y}", "naživu ještě {d}. {m} {y}"),
+ date="{d}. {m} {y}", month="{m} {y}",
+ months=("ledna února března dubna května června července srpna září října listopadu prosince".split(), "leden únor březen duben květen červen červenec srpen září říjen listopad prosinec".split(),
+  "lednu únoru březnu dubnu květnu červnu červenci srpnu září říjnu listopadu prosinci".split(), "lednem únorem březnem dubnem květnem červnem červencem srpnem zářím říjnem listopadem prosincem".split()),
+ # trades of women, and trades that are only in the sources
+ women=dict(miller="mlynářka", farmer="selka", cottager="chalupnice", labourer="nádenice", lodger="podruhyně", innkeeper="hospodská", hostess="hospodská", burgher="měšťanka", servant="děvečka", maid="děvečka", dressmaker="švadlena", midwife="porodní bába", headman="rychtářka"),
+ trades={"thresher": "mlatec", "retired farmer": "výměnkář", "retired cottager": "výměnkář", "servant": "čeledín", "farmhand": "čeledín", "miller's helper": "mlynářský pomocník", "lodger": "podruh", "herdsman": "pastýř", "stonemason": "kameník", "miner": "horník", "furrier": "kožešník", "roadman": "cestář",
+  "varnisher": "lakýrník", "upholsterer": "čalouník", "cooper": "bednář", "steward": "šafář", "day labourer": "nádeník", "cutter": "řezáč"},
+),
+}
+
 FEM = {"Falladová": "Fallada", "Hovorková": "Hovorka", "Konopásková": "Konopásek", "Konvalinková": "Konvalinka", "Mikutová": "Mikuta", "Pletková": "Pletka", "Plichtová": "Plichta",
        "Suchánková": "Suchánek", "Doubková": "Doubek", "Hažová": "Haže", "Froňková": "Froněk", "Vítková": "Vítek", "Šafránková": "Šafránek", "Makalová": "Makalová"}
 GUESSED = set()
@@ -205,8 +322,8 @@ T3 = {
 "en": dict(nav="In 3D", title="The roots in 3D", help="Drag to turn, scroll to go back in time, click {a pear or }a root to see who it is.", help_touch="Swipe sideways to turn, up to go back in time. Two fingers tilt and zoom.", intro="Every root goes down at the village where the person was born, and as deep as the year.{ Above the ground a thin line leads from every household to its town.}", side="From the side", above="From above", turn="Turn slowly", stop="Stop turning", next="Next story", prev="Previous story", year="Year", no3d="This browser cannot show 3D graphics. The flat tree has the same people."),
 "cs": dict(nav="Ve 3D", title="Kořeny ve 3D", help="Tažením otáčíte, kolečkem jdete do minulosti, kliknutím na {hrušku nebo }kořen zjistíte, kdo to je.", help_touch="Tahem do strany otáčíte, nahoru jdete do minulosti. Dvěma prsty nakláníte a přibližujete.", intro="Každý kořen vede do vsi, kde se ten člověk narodil, a sahá tak hluboko, jak dávno to bylo.{ Z koruny vede od každé domácnosti linka k jejímu městu.}", side="Z boku", above="Shora", turn="Pomalu otáčet", stop="Zastavit otáčení", next="Další příběh", prev="Předchozí příběh", year="Rok", no3d="Tento prohlížeč neumí 3D grafiku. Plochý strom ukazuje stejné lidi."),
 }
-import content_sk as SK
-T["sk"], T3["sk"] = SK.T, SK.T3
+import re, content_sk as SK
+T["sk"], T3["sk"], SRC["sk"] = SK.T, SK.T3, SK.SRC
 LANGS = [("en", ""), ("cs", "cs/"), ("sk", "sk/")]     # language, folder; the first one is also what other languages get
 def story(s, lang): return {"en": s[2:4], "cs": s[4:6]}[lang] if lang != "sk" else SK.STORIES[s[0]]
 def trade(k, lang, c=1):
@@ -217,7 +334,6 @@ def names(lang): return [(n[0], n[1], SK.NAMES[i] if lang == "sk" else n[2 if la
 AND = {"en": " and ", "cs": " a ", "sk": " a "}
 def check():
     """Nothing may be missing in one of the languages, and the fill-ins in braces must be the same."""
-    import re
     bad = [f"story {s[0]}" for s in STORIES if s[0] not in SK.STORIES] + [f"trade {k}" for k in TRADES if k not in SK.TRADES] + [f"extra story {k}" for k in SK.STORIES if k not in {s[0] for s in STORIES}]
     if len(SK.HEADS) != len(HEADS) or len(SK.NAMES) != len(NAMES): bad.append("heads or names")
     marks = lambda v: sorted(re.findall(r"\{\w+\}", str(v)))
@@ -225,6 +341,9 @@ def check():
         for l in t:
             bad += [f"{l}: {k}" for k in set(t["en"]) ^ set(t[l])] + [f"{l}: fill-ins of {k}" for k in t["en"] if k in t[l] and k not in ("intro", "hud1") and marks(t["en"][k]) != marks(t[l][k])]
             bad += [f"{l}: length of {k}" for k in ("nav", "dl", "src", "stat", "names_cols") if isinstance(t["en"].get(k), (list, tuple)) and len(t["en"][k]) != len(t[l][k])]
+    for l in SRC:
+        bad += [f"sources, {l}: {k}" for k in set(SRC["cs"]) ^ set(SRC[l]) - {"in_words", "left_over"}] + [f"sources, {l}: {k}" for k, v in SRC["cs"].items() if isinstance(v, dict) and k not in ("women", "trades") and set(v) != set(SRC[l].get(k, ()))]
+        bad += [f"sources, {l}: fill-ins of {k}" for k in SRC["cs"] if k not in ("before", "alive", "age", "book_words") and marks(SRC["cs"][k]) != marks(SRC[l].get(k))]
     if bad: raise SystemExit("texts missing: " + ", ".join(bad))
 
 def norm_surname(s, masc=()):

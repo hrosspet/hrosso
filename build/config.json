@@ -3,5 +3,6 @@
  "build_year": 2026,
  "contact_email": "contact@hrosso.com",
  "search_engines": false,
- "tree_seed": 11
+ "tree_seed": 11,
+ "source_pictures": false
 }
