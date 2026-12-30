@@ -8,7 +8,7 @@ PLACES = json.load(open(os.path.join(HERE, "places.json"), encoding="utf-8"))
 # people the graph keeps only as rejected or duplicate alternatives
 SKIP = {"AA-ANASTAZIE-DOUBRAVOVA", "FS976947578"}
 CHLUM = [(("SB_", "FS_", "FB_"), "Chlum u Svatého Jana"), (("HT_", "HU_", "PF_", "FJ_"), "Chlum u Štědré")]      # three villages called Chlum; the plain name is the one near Rakovník
-UNPROVEN = {"MH232", "RB_HAVEL", "MU_MATEJ_1611", "MU_SALOMENA"}      # links that rest on trees or inference only
+UNPROVEN = {"MH232", "MH233", "RB_HAVEL", "MU_MATEJ_1611", "MU_SALOMENA"}      # links that rest on trees or inference only
 OVER = {"MH17": dict(birth_surname="Krajícová"), "MH232": dict(est=1750, nobirth=True)}
 
 def place(s):

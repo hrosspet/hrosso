@@ -74,7 +74,7 @@ TRADES = {  # key: (one, 2-4, many)
 HEADS = [  # (name, years, text), latest first
 ("Emericus II.", "1890–1943", "Narodil sa v Kuzmiciach. Oženil sa s Emíliou Bednárikovou."),
 ("Emericus I., Ženích", "1857–1920", "Vzal si Magdalénu Grmanovú v ten istý deň a v tom istom kostole, v ktorom sa jeho sesternica vydala za jej brata."),
-("Joannes II., Otec", "narodený 1833", "V roku 1853 si vzal Mariu Adamkovičovú. Mali štrnásť detí. Dospelo ich päť."),
+("Joannes II., Otec", "narodený 1833", "V roku 1853 si vzal Mariu Adamkovičovú. Mali štrnásť detí. Dospeli štyri z nich."),
 ("Joannes I., Osadník", "1785–1847", "Pravdepodobne ten Joannes, ktorého pokrstili v Bytči v marci 1785. Do Kuzmíc prišiel ako dospievajúci chlapec a zomrel tam ako sedliak."),
 ("Nicolaus I., Zakladateľ", "prvýkrát 1780", "Objavuje sa v Kolároviciach so ženou Dorotheou 23. augusta 1780 pri krste a po roku 1801 sa stráca. Kde sa narodil, nevieme."),
 ]

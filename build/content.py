@@ -129,7 +129,7 @@ TRADES = {  # key: (EN one, EN many, CS one, CS 2-4, CS many)
 HEADS = [
 ("Emericus II", "Emericus II.", "1890–1943", "Born at Kuzmice. Married Emília Bednáriková.", "Narozen v Kuzmicích. Oženil se s Emílií Bednárikovou."),
 ("Emericus I, the Groom", "Emericus I., Ženich", "1857–1920", "Married Magdaléna Grman on the same day, in the same church, as his cousin married her brother.", "Vzal si Magdalénu Grmanovou ve stejný den a ve stejném kostele, kdy se jeho sestřenice vdala za jejího bratra."),
-("Joannes II, the Father", "Joannes II., Otec", "born 1833", "Married Maria Adamkovics in 1853. They had fourteen children. Five of them grew up.", "V roce 1853 si vzal Marii Adamkovičovou. Měli čtrnáct dětí. Dospělo jich pět."),
+("Joannes II, the Father", "Joannes II., Otec", "born 1833", "Married Maria Adamkovics in 1853. They had fourteen children. Four of them grew up.", "V roce 1853 si vzal Marii Adamkovičovou. Měli čtrnáct dětí. Dospěly čtyři z nich."),
 ("Joannes I, the Settler", "Joannes I., Osadník", "1785–1847", "Probably the Joannes baptised at Bytča in March 1785. He came to Kuzmice as a teenager and died there a farmer.", "Nejspíš ten Joannes, kterého pokřtili v Bytči v březnu 1785. Do Kuzmic přišel jako dospívající kluk a zemřel tam jako sedlák."),
 ("Nicolaus I, the Founder", "Nicolaus I., Zakladatel", "first seen 1780", "Appears at Kolárovice with his wife Dorothea on 23 August 1780, at a baptism, and is gone after 1801. We don’t know where he was born.", "Objevuje se v Kolárovicích s ženou Dorotheou 23. srpna 1780 při křtu a po roce 1801 zmizí. Kde se narodil, nevíme."),
 ]
