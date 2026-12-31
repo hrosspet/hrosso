@@ -79,6 +79,7 @@
   function ancestor(i, p) {
     card.appendChild(el("h2", "", p.n + (p.nq ? " (?)" : ""))); var born = p.b ? U.born + " " + (p.ba ? U.about + " " : "") + p.b : U.est.replace("{y}", p.y); card.appendChild(el("div", "", born + died(p)));
     if (p.h) card.appendChild(el("div", "", (p.nm ? U.nomaiden : U.husband).replace("{s}", p.h)));
+    if (p.mn) card.appendChild(el("div", "", U.mn));
     if (p.q || p.u) card.appendChild(el("p", "warn", p.q ? U.unproven : U.unproven2));
     if (tales[i]) { var t = el("div", "tale"); t.appendChild(el("b", "", tales[i][0])); t.appendChild(document.createTextNode(tales[i][1])); card.appendChild(t); }
     var d = el("dl"), a = function (k, v) { d.appendChild(el("dt", "", k)); d.appendChild(v); };
